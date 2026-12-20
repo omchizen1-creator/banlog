@@ -134,7 +134,17 @@ export function ArticleReader({
         <img src={coverSrc} alt={post.heroImageAlt || post.title} className="sart-hero__img" />
         <div className="sart-hero__inner">
           <nav className="sart-crumb" aria-label="مسیر صفحه">
-            <Link href="/">← بازگشت به بان‌لاگ</Link>
+            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/brand/owl-logo.webp"
+                alt="بان‌لاگ"
+                width={20}
+                height={20}
+                style={{ width: 20, height: 20, objectFit: 'contain' }}
+              />
+              <span>بازگشت به بان‌لاگ</span>
+            </Link>
             <span>/</span>
             <span>{zoneMeta?.faTitle ?? 'تحریریهٔ بان‌لاگ'}</span>
             <span>·</span>

@@ -147,16 +147,22 @@ const ROLE_LABELS: Record<string, string> = {
   writer: 'نویسنده',
 }
 
-function OwlMark() {
+function OwlMark({ size = 28 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 36 32" width="26" height="24" fill="none" aria-hidden="true">
-      <path d="M5 7L12 11L18 6L24 11L31 7L29 22L18 29L7 22L5 7Z" fill="rgba(59,130,246,0.16)" stroke="#60a5fa" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="13" cy="16" r="3" fill="#60a5fa" />
-      <circle cx="23" cy="16" r="3" fill="#60a5fa" />
-      <circle cx="13" cy="16" r="1.2" fill="#0b0f17" />
-      <circle cx="23" cy="16" r="1.2" fill="#0b0f17" />
-      <path d="M16 21L18 23.5L20 21" stroke="#60a5fa" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/assets/brand/owl-logo.webp"
+      alt="بان‌لاگ"
+      width={size}
+      height={size}
+      style={{
+        width: size,
+        height: size,
+        objectFit: 'contain',
+        filter: 'drop-shadow(0 0 8px rgba(59, 130, 246, 0.42))',
+        flexShrink: 0,
+      }}
+    />
   )
 }
 

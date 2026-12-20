@@ -84,8 +84,8 @@ export function BottomDock({
                   <a href={settings.storeUrl} target="_blank" rel="noreferrer">
                     {settings.storeName} ↗
                   </a>
-                  <Link href="/admin" onClick={() => setDrawerOpen(false)}>
-                    پنل تحریریه
+                  <Link href="/panel" onClick={() => setDrawerOpen(false)}>
+                    مرکز فرمان بان‌لاگ
                   </Link>
                 </div>
               </div>
@@ -115,12 +115,19 @@ export function BottomDock({
               onClick={() => navigateToSection('#top', { wipe: true })}
               aria-label="بازگشت به خانه"
             >
-              <svg viewBox="0 0 40 20" width="24" height="12" aria-hidden>
-                <path
-                  d="M2 5 C8 5 14 9 17 15 C11 16 5 12 2 5 Z M38 5 C32 5 26 9 23 15 C29 16 35 12 38 5 Z"
-                  fill="currentColor"
-                />
-              </svg>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/brand/owl-logo.webp"
+                alt="بان‌لاگ"
+                width={26}
+                height={26}
+                style={{
+                  width: 26,
+                  height: 26,
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 0 8px rgba(59, 130, 246, 0.45))',
+                }}
+              />
             </button>
           </nav>
         </div>

@@ -6,8 +6,8 @@ import './globals.css'
 const vazir = Vazirmatn({ subsets: ['arabic', 'latin'], variable: '--font-vazir', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'بان‌لاگ — تکنولوژی، سینما و گیم',
-  description: 'مجلهٔ سه‌بعدی بان‌لاگ: خبر داغ، تحلیل عمیق، سینما و گیم، و بررسی گجت‌ها — در دل یک قلعهٔ زنده.',
+  title: 'بان‌لاگ — مرکز خبر و تحلیل فناوری، گیمینگ و سینما',
+  description: 'مرکز خبر و تحلیل دنیای دیجیتال، گیمینگ و سینما — از خانوادهٔ فروشگاه دیجیتال‌بان.',
 }
 
 export default function FrontendLayout({ children }: { children: ReactNode }) {
