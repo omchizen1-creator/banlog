@@ -41,8 +41,7 @@ export function World({
         id="hero-runway"
         className="hero-runway"
         data-universe-theme="dark"
-        data-section-label="تالار جغد"
-        data-section-eyebrow="دروازهٔ ورودی"
+        data-section-label="خانه"
         aria-label="تجربهٔ سه‌بعدی دروازهٔ جغد"
       />
 

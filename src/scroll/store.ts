@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type Lenis from 'lenis'
 
-export type DockTheme = 'dark' | 'light' | 'emerald'
+export type DockTheme = 'dark' | 'light' | 'accent' | 'hidden'
 
 export type ActiveSection = {
   id: string
@@ -11,7 +11,7 @@ export type ActiveSection = {
 
 export type WipePhase = 'idle' | 'in' | 'out'
 
-/** `?p=0.42` pins the hero journey to a fixed progress (QA screenshots / art direction). */
+/** `?p=0.42` pins the hero journey to a fixed progress (QA / art direction). */
 function readOverride(): number | null {
   if (typeof window === 'undefined') return null
   const raw = new URLSearchParams(window.location.search).get('p')
@@ -23,14 +23,14 @@ function readOverride(): number | null {
 type ScrollState = {
   /** 0 → 1 across the 3D Owl Sanctuary hero runway */
   progress: number
-  /** 0 → 1 Universe Shift handoff from 3D Hero into Light Editorial Paper */
+  /** 0 → 1 Universe Shift handoff from 3D Hero into Light Editorial Cream */
   shiftProgress: number
   /** pinned hero progress from `?p=` (ignores scroll when set) */
   override: number | null
   /** true once the loader has finished and the user may scroll */
   ready: boolean
   lenis: Lenis | null
-  /** Adaptive bottom dock theme driven by the active universe band */
+  /** Adaptive rectangular bottom dock theme driven by the active section */
   dockTheme: DockTheme
   activeSection: ActiveSection
   drawerOpen: boolean
@@ -63,7 +63,7 @@ export const useScrollStore = create<ScrollState>((set, get) => ({
   ready: false,
   lenis: null,
   dockTheme: 'dark',
-  activeSection: { id: 'hero-runway', label: 'تالار جغد', eyebrow: 'دروازهٔ ورودی' },
+  activeSection: { id: 'hero-runway', label: 'خانه' },
   drawerOpen: false,
   wipePhase: 'idle',
 
