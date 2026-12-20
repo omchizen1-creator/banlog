@@ -10,8 +10,10 @@ export type DockZoneCounts = Record<ZoneId, number>
 const NAV_ITEMS = [
   { num: '01', label: 'خانه — دروازهٔ جغد', target: '#top' },
   { num: '02', label: 'دربارهٔ بان‌لاگ', target: '#universe-editorial' },
-  { num: '03', label: 'برگزیده‌ها و ویدیوها', target: '#work' },
-  { num: '04', label: 'نقد، گیم و گجت', target: '#personal-edits' },
+  { num: '03', label: 'برگزیده‌ها و ویدیوها', target: '#work-cover' },
+  { num: '04', label: 'ریلزهای کوتاه ۹:۱۶', target: '#shorts' },
+  { num: '05', label: 'نقد گیم، سینما و گجت', target: '#personal-edits' },
+  { num: '06', label: 'اعتماد و تماس', target: '#clients' },
 ] as const
 
 /**

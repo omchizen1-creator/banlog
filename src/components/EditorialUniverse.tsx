@@ -1,6 +1,15 @@
 'use client'
 
+import { useState } from 'react'
 import type { EditorialPost, SiteConfig, ZoneId } from '../lib/zones'
+import { AboutSection } from './suho/AboutSection'
+import { ChapterCover } from './suho/ChapterCover'
+import { ContactAsciiFooter } from './suho/ContactAsciiFooter'
+import { FullscreenPlayer, type PlayerItem } from './suho/FullscreenPlayer'
+import { SelectedWorkTrack } from './suho/SelectedWorkTrack'
+import { ShortFormTable } from './suho/ShortFormTable'
+import { SpotlightFilms } from './suho/SpotlightFilms'
+import { TrustSection } from './suho/TrustSection'
 
 export type HomeEditorialBundle = {
   settings: SiteConfig
@@ -11,8 +20,14 @@ export type HomeEditorialBundle = {
 }
 
 /**
- * Clean minimal architectural continuation bands for Phase 2 dock-theme verification.
- * Phases 3–7 will populate each band 1:1 from `docs/SUHO_REFERENCE_BLUEPRINT.md`.
+ * Complete 1:1 Suho.studio 9-Section Architecture for BANLOG (Persian RTL):
+ * 03. About (#f5f4f0 warm cream prose + 5 inline video pills)
+ * 04. Chapter Cover ("در تحریریه." grainy light grey)
+ * 05. Selected Work (#000000 pinned horizontal scroll track + 1px timeline scrubber)
+ * 06. Short Form (grainy light grey unfurling 9:16 reels) + Chapter Cover ("خارج از تحریریه.")
+ * 07. Ambient Spotlight Cards (full-viewport radial color washes + Digitalban store CTA)
+ * 08. TRUST (grainy grey dual vertical marquees + DOF metrics + Canvas pixel particle dissolve)
+ * 09. Contact Form (minimal hairline inputs -> Payload CMS) + Full-Bleed Multi-Color ASCII Footer
  */
 export function EditorialUniverse({
   bundle,
@@ -20,50 +35,44 @@ export function EditorialUniverse({
   bundle: HomeEditorialBundle
   zoneCounts: Record<ZoneId, number>
 }) {
+  const [activePlayer, setActivePlayer] = useState<PlayerItem | null>(null)
+
   return (
     <main className="universes">
-      {/* Phase 3 target: #about Warm Cream (#f5f4f0) — switches Dock to `light` */}
-      <section
-        id="universe-editorial"
-        className="suho-placeholder suho-placeholder--cream"
-        data-universe-theme="light"
-        data-section-label="درباره"
-      >
-        <div className="suho-placeholder__inner">
-          <p className="suho-placeholder__kicker">۰۲ / دربارهٔ بان‌لاگ — فاز ۳</p>
-          <h2>سلام، به بان‌لاگ خوش آمدید.</h2>
-          <p>
-            این بخش در فاز ۳ دقیقاً مطابق مرجع `04_about_020.png` با متن وسط‌چین و ۵ ویدیو-کپسول درون‌متنی
-            ساخته می‌شود. ({bundle.hotNews.length} خبر داغ از CMS آماده است.)
-          </p>
-        </div>
-      </section>
+      <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
 
-      {/* Phase 4 target: #work Pure Black (#000) — switches Dock to `dark` */}
-      <section
-        id="work"
-        className="suho-placeholder suho-placeholder--black"
-        data-universe-theme="dark"
-        data-section-label="برگزیده‌ها"
-      >
-        <div className="suho-placeholder__inner">
-          <p className="suho-placeholder__kicker">۰۳ / برگزیده‌ها — فاز ۴</p>
-          <h2>ویترین افقی پین‌شده ({bundle.videoFeatures.length} ویدیو)</h2>
-        </div>
-      </section>
+      <ChapterCover
+        id="work-cover"
+        title="در تحریریه."
+        subtitle="گزیده‌ای از گزارش‌های بلند، ویدیوهای تحلیلی و بررسی‌های تخصصی بان‌لاگ."
+        sectionLabel="برگزیده‌ها"
+      />
 
-      {/* Phase 5 target: #personal-edits Spotlight Accent — switches Dock to `accent` */}
-      <section
-        id="personal-edits"
-        className="suho-placeholder suho-placeholder--spotlight"
-        data-universe-theme="accent"
-        data-section-label="نقد و گیم"
-      >
-        <div className="suho-placeholder__inner">
-          <p className="suho-placeholder__kicker">۰۴ / اسپات‌لایت‌ها — فاز ۵</p>
-          <h2>نقد گیم، سینما و بررسی گجت‌های دیجیتال‌بان</h2>
-        </div>
-      </section>
+      <SelectedWorkTrack
+        works={bundle.videoFeatures.length ? bundle.videoFeatures : bundle.hotNews}
+        onPlay={setActivePlayer}
+      />
+
+      <ShortFormTable reels={bundle.shortReels} onPlay={setActivePlayer} />
+
+      <ChapterCover
+        id="off-clock-cover"
+        title="خارج از تحریریه."
+        subtitle="نقدهای عمیق گیمینگ، سینما و کالبدشکافی گجت‌های فروشگاه دیجیتال‌بان."
+        sectionLabel="نقد و گیم"
+      />
+
+      <SpotlightFilms
+        spotlights={bundle.spotlights}
+        settings={bundle.settings}
+        onPlay={setActivePlayer}
+      />
+
+      <TrustSection />
+
+      <ContactAsciiFooter settings={bundle.settings} />
+
+      <FullscreenPlayer item={activePlayer} onClose={() => setActivePlayer(null)} />
     </main>
   )
 }
