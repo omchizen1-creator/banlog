@@ -1,0 +1,12 @@
+{
+  "name": "BANLOG",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "BANLOG", "onAutoForward": "openPreview" } },
+  "secrets": {
+    "SKETCHFAB_API_TOKEN": { "description": "Free: Sketchfab → Settings → Password & API → API token" },
+    "HF_TOKEN": { "description": "Free: huggingface.co → Settings → Access Tokens (read)" }
+  },
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"] } }
+}
