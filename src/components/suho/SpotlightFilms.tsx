@@ -14,30 +14,34 @@ const FILM_STYLES: {
   tilt: string
   cover: string
   dockTheme: DockTheme
+  variant: string
 }[] = [
   {
     // 1:1 09_personal_deadlock_070.png (olive green wash + coral-orange offset border + coral dock)
-    bg: 'radial-gradient(circle at 46% 50%, rgba(118, 146, 86, 0.56), rgba(14, 12, 9, 0.97) 66%)',
-    border: '#e86b42',
-    tilt: '-1.5deg',
-    cover: '/assets/editorial/gaming.webp',
+    bg: 'radial-gradient(circle at 46% 50%, rgba(118, 146, 86, 0.54), rgba(14, 12, 9, 0.97) 66%)',
+    border: '#d7401f',
+    tilt: '-1.2deg',
+    cover: '/assets/editorial/controller.webp',
     dockTheme: 'accent-coral',
+    variant: 'gaming',
   },
   {
-    // 1:1 23_personal_film_reze.png (grained purple-violet wash + warm gold dock)
-    bg: 'radial-gradient(circle at 44% 48%, rgba(102, 52, 134, 0.72), rgba(40, 32, 48, 0.96) 68%)',
-    border: '#e7c45a',
+    // Fixed Cinema spotlight (deep violet atmospheric wash + crisp warm-gold frame + anamorphic lens photo)
+    bg: 'radial-gradient(circle at 44% 48%, rgba(111, 29, 150, 0.58), rgba(24, 6, 36, 0.98) 68%)',
+    border: '#f4cc51',
     tilt: '0deg',
-    cover: '/assets/editorial/oled.webp',
+    cover: '/assets/editorial/cinema.webp',
     dockTheme: 'accent-gold',
+    variant: 'cinema',
   },
   {
-    // 1:1 10_personal_silksong_080.png (deep teal-slate wash + crisp white/dark dock)
-    bg: 'radial-gradient(circle at 46% 50%, rgba(62, 118, 128, 0.52), rgba(12, 18, 20, 0.98) 66%)',
-    border: 'rgba(255,255,255,0.28)',
+    // 1:1 10_personal_silksong_080.png (deep teal-slate wash + flagship headphones + crisp ivory/dark dock)
+    bg: 'radial-gradient(circle at 46% 50%, rgba(74, 113, 119, 0.52), rgba(16, 26, 25, 0.98) 66%)',
+    border: '#2dffb0',
     tilt: '0deg',
-    cover: '/assets/sanctuary/interior.webp',
+    cover: '/assets/editorial/headphones.webp',
     dockTheme: 'dark',
+    variant: 'gadget',
   },
 ]
 

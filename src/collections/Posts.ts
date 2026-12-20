@@ -34,6 +34,10 @@ export const Posts: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'zone', 'format', 'workflow', 'author', '_status', 'updatedAt'],
+    description: {
+      fa: 'مرکز تولید و انتشار خبر، نقد، تحلیل عمیق، ویدیوی ویژه و ریلزهای کوتاه بان‌لاگ. نویسندگان پیش‌نویس ثبت می‌کنند و سردبیر منتشر می‌کند.',
+      en: 'Editorial publishing desk for BANLOG articles, videos, reels, and gadget reviews.',
+    },
   },
   versions: { drafts: true, maxPerDoc: 30 },
   access: {
@@ -77,16 +81,30 @@ export const Posts: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'title', type: 'text', required: true, label: { fa: 'عنوان', en: 'Title' } },
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      label: { fa: 'عنوان مطلب', en: 'Title' },
+      admin: {
+        description: {
+          fa: 'تیتر اصلی خبر یا ویدیو — کوتاه، دقیق و جذاب بنویسید (بهترین طول: بین ۶ تا ۱۲ کلمه).',
+          en: 'Primary editorial headline.',
+        },
+      },
+    },
     {
       name: 'slug',
       type: 'text',
       unique: true,
       index: true,
-      label: { fa: 'نامک (URL)', en: 'Slug' },
+      label: { fa: 'نامک (آدرس URL)', en: 'Slug' },
       admin: {
         position: 'sidebar',
-        description: { fa: 'خالی بگذارید تا از عنوان ساخته شود', en: 'Leave empty to derive from title' },
+        description: {
+          fa: 'اگر خالی بگذارید به‌طور خودکار از روی عنوان ساخته می‌شود. در آدرس /news/... استفاده می‌شود.',
+          en: 'Leave empty to derive from title.',
+        },
       },
       hooks: { beforeValidate: [({ value }) => (typeof value === 'string' && value ? slugify(value) : value)] },
     },
@@ -95,37 +113,61 @@ export const Posts: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'owl-tower',
-      label: { fa: 'منطقهٔ قلعه', en: 'Castle zone' },
+      label: { fa: 'دسته‌بندی (بخش سایت)', en: 'Editorial Zone' },
       options: [...ZONES],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          fa: 'مشخص می‌کند این مطلب در کدام بخش صفحهٔ اصلی (اخبار داغ، تحلیل عمیق، گیم و سینما یا بررسی گجت) نمایش داده شود.',
+          en: 'Determines which editorial zone features this post.',
+        },
+      },
     },
     {
       name: 'format',
       type: 'select',
       required: true,
       defaultValue: 'article',
-      label: { fa: 'قالب محتوا', en: 'Content format' },
+      label: { fa: 'قالب نمایش محتوا', en: 'Content format' },
       options: [...FORMATS],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          fa: 'ویدیوی ویژه → کاروسل افقی مشکی | ریلز کوتاه → جدول عمودی ۹:۱۶ | تحلیل/بررسی → اسپات‌لایت تمام‌صفحه.',
+          en: 'Video Feature -> horizontal reel | Short Reel -> 9:16 table | Analysis/Review -> spotlight.',
+        },
+      },
     },
     {
       name: 'featured',
       type: 'checkbox',
       defaultValue: false,
-      label: { fa: 'ویژه (نمایش در بخش برگزیده)', en: 'Featured spotlight' },
-      admin: { position: 'sidebar' },
+      label: { fa: 'نمایش در بخش ویژهٔ صفحهٔ اصلی', en: 'Featured spotlight' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          fa: 'با فعال کردن این گزینه، این مطلب در کادرهای اصلی و برگزیدهٔ صفحهٔ اول بان‌لاگ پین می‌شود.',
+          en: 'Pins this post into the homepage primary showcase.',
+        },
+      },
     },
     {
       name: 'workflow',
       type: 'select',
       defaultValue: 'writing',
-      label: { fa: 'وضعیت کار', en: 'Workflow' },
+      label: { fa: 'مرحلهٔ تحریریه', en: 'Workflow' },
       options: [
         { value: 'writing', label: { fa: 'در حال نوشتن', en: 'Writing' } },
-        { value: 'review', label: { fa: 'آمادهٔ بازبینی', en: 'Ready for review' } },
-        { value: 'approved', label: { fa: 'تأییدشده', en: 'Approved' } },
+        { value: 'review', label: { fa: 'آمادهٔ بازبینی سردبیر', en: 'Ready for review' } },
+        { value: 'approved', label: { fa: 'تأییدشده برای انتشار', en: 'Approved' } },
       ],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          fa: 'پس از تکمیل متن توسط نویسنده، وضعیت را روی «آمادهٔ بازبینی» بگذارید تا سردبیر بررسی و منتشر کند.',
+          en: 'Writers move drafts to Review; editors approve and publish.',
+        },
+      },
       access: {
         update: ({ req: { user } }) => !!user,
       },
@@ -136,8 +178,30 @@ export const Posts: CollectionConfig = {
         ],
       },
     },
-    { name: 'excerpt', type: 'textarea', label: { fa: 'خلاصه', en: 'Excerpt' }, maxLength: 320 },
-    { name: 'heroImage', type: 'upload', relationTo: 'media', label: { fa: 'تصویر اصلی', en: 'Hero image' } },
+    {
+      name: 'excerpt',
+      type: 'textarea',
+      label: { fa: 'خلاصهٔ کوتاه (لید)', en: 'Excerpt' },
+      maxLength: 320,
+      admin: {
+        description: {
+          fa: 'پاراگراف کوتاه ۱ تا ۲ خطی که زیر تیتر در کارت‌های صفحهٔ اصلی و نتایج گوگل دیده می‌شود.',
+          en: 'Short 1-2 sentence summary shown on cards and search results.',
+        },
+      },
+    },
+    {
+      name: 'heroImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: { fa: 'تصویر یا کاور اصلی', en: 'Hero image' },
+      admin: {
+        description: {
+          fa: 'تصویر باکیفیت کاور مطلب یا ویدیو را آپلود کنید تا کادرهای صفحهٔ اصلی هرگز خالی نمانند (نسبت ۱۶:۹ برای مقاله و ۹:۱۶ برای ریلز).',
+          en: 'Upload high-res cover image (16:9 for features, 9:16 for reels).',
+        },
+      },
+    },
     {
       type: 'row',
       fields: [
@@ -145,11 +209,23 @@ export const Posts: CollectionConfig = {
           name: 'videoUrl',
           type: 'text',
           label: { fa: 'لینک ویدیو (MP4 / WebM / آپارات / یوتیوب)', en: 'Video URL' },
+          admin: {
+            description: {
+              fa: 'اگر این مطلب ویدیو دارد، لینک مستقیم پخش یا فایل ویدیو را اینجا بگذارید تا در پلیر تمام‌صفحه باز شود.',
+              en: 'Direct video URL opened inside the fullscreen cinema player.',
+            },
+          },
         },
         {
           name: 'videoDuration',
           type: 'text',
           label: { fa: 'مدت ویدیو (مثلاً 03:20)', en: 'Video duration' },
+          admin: {
+            description: {
+              fa: 'زمان دقیق ویدیو برای نمایش روی نوار خط‌زمان پلیر و کاروسل.',
+              en: 'Formatted duration shown on the timeline scrubber.',
+            },
+          },
         },
       ],
     },
@@ -163,6 +239,9 @@ export const Posts: CollectionConfig = {
           min: 1,
           max: 60,
           label: { fa: 'زمان مطالعه (دقیقه)', en: 'Reading time (min)' },
+          admin: {
+            description: { fa: 'تخمین زمان مطالعهٔ متن به دقیقه برای نمایش بالای مقاله.', en: 'Estimated read time in minutes.' },
+          },
         },
         {
           name: 'rating',
@@ -170,30 +249,76 @@ export const Posts: CollectionConfig = {
           min: 0,
           max: 10,
           label: { fa: 'امتیاز بان‌لاگ (از ۱۰)', en: 'BANLOG Score (0-10)' },
+          admin: {
+            description: { fa: 'فقط برای بررسی گجت، نقد بازی یا نقد فیلم؛ عدد بین ۰ تا ۱۰ وارد کنید.', en: 'Editorial review score out of 10.' },
+          },
         },
         {
           name: 'accentColor',
           type: 'text',
-          label: { fa: 'رنگ نورپردازی کارت (اختیاری، مثلاً #2dffb0)', en: 'Ambient Accent Hex' },
+          label: { fa: 'رنگ نورپردازی اسپات‌لایت (مثلاً #2dffb0)', en: 'Ambient Accent Hex' },
+          admin: {
+            description: { fa: 'کد رنگ هگز اختیاری برای هالهٔ پس‌زمینه و رنگ داک در بخش اسپات‌لایت.', en: 'Optional ambient glow hex code.' },
+          },
         },
       ],
     },
     {
       name: 'tags',
       type: 'array',
-      label: { fa: 'برچسب‌ها', en: 'Tags' },
+      label: { fa: 'برچسب‌ها (تگ‌ها)', en: 'Tags' },
+      admin: {
+        description: { fa: 'کلیدواژه‌های مرتبط برای جست‌وجوی سریع‌تر و سئوی بهتر (مثلاً OLED، پلی‌استیشن، اپل).', en: 'Topic keywords for search & SEO.' },
+      },
       fields: [{ name: 'tag', type: 'text', required: true, label: { fa: 'برچسب', en: 'Tag' } }],
     },
-    { name: 'content', type: 'richText', label: { fa: 'متن کامل', en: 'Content' } },
+    {
+      name: 'content',
+      type: 'richText',
+      label: { fa: 'متن کامل مقاله', en: 'Content' },
+      admin: {
+        description: {
+          fa: 'ویرایشگر حرفه‌ای متن؛ می‌توانید تیتر، نقل‌قول، لیست، جدول و تصویر داخل متن اضافه کنید.',
+          en: 'Full rich-text article body.',
+        },
+      },
+    },
     {
       name: 'storeProduct',
       type: 'group',
-      label: { fa: 'محصول مرتبط در فروشگاه دیجیتال‌بان', en: 'Related Digitalban Product' },
+      label: { fa: 'اتصال به محصول در فروشگاه دیجیتال‌بان', en: 'Related Digitalban Product' },
+      admin: {
+        description: {
+          fa: 'با فعال کردن این بخش، کارت خرید مستقیم محصول در فروشگاه digitalban.ir زیر بررسی نمایش داده می‌شود بدون اینکه دیتابیس دو سایت قاطی شود.',
+          en: 'Optionally link a Digitalban store product card beneath this review.',
+        },
+      },
       fields: [
-        { name: 'enabled', type: 'checkbox', defaultValue: false, label: { fa: 'نمایش کارت خرید از دیجیتال‌بان', en: 'Show Store Card' } },
-        { name: 'productName', type: 'text', label: { fa: 'نام محصول در دیجیتال‌بان', en: 'Product Name' } },
-        { name: 'productPrice', type: 'text', label: { fa: 'بازه قیمتی (اختیاری)', en: 'Price Hint' } },
-        { name: 'productUrl', type: 'text', label: { fa: 'لینک مستقیم در digitalban.ir', en: 'digitalban.ir Product URL' } },
+        {
+          name: 'enabled',
+          type: 'checkbox',
+          defaultValue: false,
+          label: { fa: 'نمایش کارت خرید از دیجیتال‌بان', en: 'Show Store Card' },
+          admin: { description: { fa: 'اگر این مطلب بررسی یا خبر یک محصول موجود در دیجیتال‌بان است، فعال کنید.', en: 'Toggle store purchase card.' } },
+        },
+        {
+          name: 'productName',
+          type: 'text',
+          label: { fa: 'نام محصول در دیجیتال‌بان', en: 'Product Name' },
+          admin: { description: { fa: 'نام دقیق کالا که روی دکمهٔ خرید نمایش داده می‌شود.', en: 'Exact product name displayed on CTA.' } },
+        },
+        {
+          name: 'productPrice',
+          type: 'text',
+          label: { fa: 'بازهٔ قیمتی (اختیاری)', en: 'Price Hint' },
+          admin: { description: { fa: 'مثلاً: حدود ۴۵ میلیون تومان (اختیاری).', en: 'Optional price hint.' } },
+        },
+        {
+          name: 'productUrl',
+          type: 'text',
+          label: { fa: 'لینک مستقیم در digitalban.ir', en: 'digitalban.ir Product URL' },
+          admin: { description: { fa: 'آدرس کامل صفحهٔ محصول در فروشگاه دیجیتال‌بان (با https:// شروع شود).', en: 'Full digitalban.ir product URL.' } },
+        },
       ],
     },
     {
@@ -201,9 +326,20 @@ export const Posts: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       label: { fa: 'نویسنده', en: 'Author' },
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: { fa: 'به‌صورت خودکار روی حساب فعلی ثبت می‌شود؛ فقط سردبیر و مدیر می‌توانند نویسنده را تغییر دهند.', en: 'Automatically set to creator.' },
+      },
       access: { update: editorFieldOnly },
     },
-    { name: 'publishedAt', type: 'date', label: { fa: 'تاریخ انتشار', en: 'Published at' }, admin: { position: 'sidebar' } },
+    {
+      name: 'publishedAt',
+      type: 'date',
+      label: { fa: 'تاریخ انتشار', en: 'Published at' },
+      admin: {
+        position: 'sidebar',
+        description: { fa: 'زمان رسمی انتشار مطلب در صفحهٔ اصلی و فید خبری.', en: 'Official publication timestamp.' },
+      },
+    },
   ],
 }

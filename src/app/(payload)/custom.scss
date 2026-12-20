@@ -1,0 +1,20 @@
+/* BANLOG Independent Payload CMS (/admin) Persian RTL & Minimal Typography Polish */
+:root {
+  --font-body: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
+html[dir='rtl'] body,
+.payload-admin {
+  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
+/* Crisp Persian helper tooltip callouts under every field */
+.field-description {
+  font-size: 12px !important;
+  line-height: 1.7 !important;
+  opacity: 0.78;
+  margin-top: 6px !important;
+  padding: 6px 10px;
+  border-inline-start: 2px solid #2dffb0;
+  background: rgba(45, 255, 176, 0.05);
+}
