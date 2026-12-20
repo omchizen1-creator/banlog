@@ -1,0 +1,35 @@
+{
+  "lantern": {
+    "source": "polyhaven",
+    "ref": "Lantern_01",
+    "credit": {
+      "title": "Lantern 01",
+      "author": "Rajil Jose Macatangay",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/Lantern_01"
+    },
+    "fetchedAt": "2026-12-20T13:48:10.593Z"
+  },
+  "sunset_sky": {
+    "source": "polyhaven",
+    "ref": "the_sky_is_on_fire",
+    "credit": {
+      "title": "The Sky Is On Fire",
+      "author": "Greg Zaal, Rico Cilliers",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/the_sky_is_on_fire"
+    },
+    "fetchedAt": "2026-12-20T13:48:10.774Z"
+  },
+  "ground": {
+    "source": "polyhaven",
+    "ref": "aerial_grass_rock",
+    "credit": {
+      "title": "Aerial Grass Rock",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/aerial_grass_rock"
+    },
+    "fetchedAt": "2026-12-20T13:48:15.046Z"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "castle_entrance": false,
+  "owl_tower": false,
+  "mountain_backdrop": false,
+  "owl": false,
+  "scroll": false,
+  "lantern": true,
+  "sunset_sky": true,
+  "ground": true
+}

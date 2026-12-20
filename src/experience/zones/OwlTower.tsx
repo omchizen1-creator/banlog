@@ -10,11 +10,21 @@ import { OwlFlock } from '../effects/OwlFlock'
 import { FloatingScrolls } from '../effects/FloatingScrolls'
 import { Safe } from '../lib/Safe'
 import { useScrollStore } from '../../scroll/store'
+import assetsStatus from '../../generated/assets-status.json'
 
-export function OwlTower() {
-  const { position, rotationY, url } = MODELS.tower
+function TowerMesh() {
+  const { rotationY, url } = MODELS.tower
   const gltf = useGLTF(url)
   const scene = useMemo(() => prepareModel(gltf.scene, { envIntensity: 1.05 }), [gltf.scene])
+  return (
+    <group rotation-y={rotationY}>
+      <primitive object={scene} />
+    </group>
+  )
+}
+
+export function OwlTower() {
+  const { position } = MODELS.tower
 
   // Emerald beacon at the crown breathes and brightens as we climb.
   const crown = useRef<PointLight>(null)
@@ -27,23 +37,30 @@ export function OwlTower() {
 
   return (
     <group position={position}>
-      <group rotation-y={rotationY}>
-        <primitive object={scene} />
-      </group>
+      {assetsStatus.owl_tower && (
+        <Safe name="owl_tower">
+          <TowerMesh />
+        </Safe>
+      )}
 
       <pointLight ref={crown} position={[0, TOWER_HEIGHT * 0.92, 0]} color={COLORS.emerald} distance={70} decay={2} />
-      {/* warm window glow band mid-tower */}
       <pointLight position={[6, TOWER_HEIGHT * 0.45, 6]} color={COLORS.amber} intensity={260} distance={30} decay={2} />
       <pointLight position={[-6, TOWER_HEIGHT * 0.7, -4]} color={COLORS.amber} intensity={200} distance={26} decay={2} />
 
-      <Safe name="owl">
-        <OwlFlock />
-      </Safe>
-      <Safe name="scroll">
-        <FloatingScrolls />
-      </Safe>
+      {assetsStatus.owl && (
+        <Safe name="owl">
+          <OwlFlock />
+        </Safe>
+      )}
+      {assetsStatus.scroll && (
+        <Safe name="scroll">
+          <FloatingScrolls />
+        </Safe>
+      )}
     </group>
   )
 }
 
-useGLTF.preload(MODELS.tower.url)
+if (assetsStatus.owl_tower) {
+  useGLTF.preload(MODELS.tower.url)
+}

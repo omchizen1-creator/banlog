@@ -64,4 +64,8 @@ export function FloatingScrolls() {
   )
 }
 
-useGLTF.preload(MODELS.scroll.url)
+import assetsStatus from '../../generated/assets-status.json'
+
+if (assetsStatus.scroll) {
+  useGLTF.preload(MODELS.scroll.url)
+}
