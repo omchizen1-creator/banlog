@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "notes": "100% free: Poly Haven (CC0) → Sketchfab free downloads (CC0/CC-BY/CC-BY-SA) → Hugging Face free Spaces (FLUX.1-schnell → TRELLIS / Stable Fast 3D). Pin a Sketchfab model with \"uid\" or --pick id=uid.",
+  "allowedLicenses": [
+    "cc0",
+    "by",
+    "by-sa"
+  ],
+  "assets": [
+    {
+      "id": "castle_entrance",
+      "kind": "model",
+      "out": "models/castle_entrance.glb",
+      "normalize": {
+        "height": 42,
+        "pivot": "below"
+      },
+      "budget": {
+        "maxTriangles": 450000,
+        "textureSize": 2048
+      },
+      "sources": [
+        {
+          "type": "sketchfab",
+          "queries": [
+            "gothic castle gate photogrammetry",
+            "medieval castle entrance",
+            "fantasy castle gate",
+            "gothic castle"
+          ],
+          "minFaces": 40000,
+          "maxFaces": 2500000
+        },
+        {
+          "type": "huggingface",
+          "prompt": "monumental gothic stone castle entrance, massive pointed-arch double wooden door with carved owl relief, weathered limestone, ivy, iron lanterns, photorealistic"
+        }
+      ]
+    },
+    {
+      "id": "owl_tower",
+      "kind": "model",
+      "out": "models/owl_tower.glb",
+      "normalize": {
+        "height": 72,
+        "pivot": "below"
+      },
+      "budget": {
+        "maxTriangles": 350000,
+        "textureSize": 2048
+      },
+      "sources": [
+        {
+          "type": "sketchfab",
+          "queries": [
+            "medieval stone tower",
+            "wizard tower",
+            "castle tower photogrammetry",
+            "gothic tower"
+          ],
+          "minFaces": 20000,
+          "maxFaces": 2000000
+        },
+        {
+          "type": "huggingface",
+          "prompt": "tall slender medieval stone tower with conical slate roof, arched windows, wooden balconies, climbing ivy, owl perches, photorealistic"
+        }
+      ]
+    },
+    {
+      "id": "mountain_backdrop",
+      "kind": "model",
+      "out": "models/mountain_backdrop.glb",
+      "normalize": {
+        "height": 160,
+        "pivot": "below"
+      },
+      "budget": {
+        "maxTriangles": 200000,
+        "textureSize": 2048
+      },
+      "sources": [
+        {
+          "type": "sketchfab",
+          "queries": [
+            "mountain photogrammetry",
+            "cliff photoscan",
+            "mountain range terrain"
+          ],
+          "minFaces": 20000,
+          "maxFaces": 3000000
+        },
+        {
+          "type": "huggingface",
+          "prompt": "rugged rocky mountain peak with snow and cliffs, photorealistic terrain"
+        }
+      ]
+    },
+    {
+      "id": "owl",
+      "kind": "model",
+      "out": "models/owl.glb",
+      "normalize": {
+        "height": 0.9,
+        "pivot": "center"
+      },
+      "budget": {
+        "maxTriangles": 25000,
+        "textureSize": 1024
+      },
+      "sources": [
+        {
+          "type": "sketchfab",
+          "queries": [
+            "owl flying animated",
+            "owl animated",
+            "barn owl"
+          ],
+          "minFaces": 2000,
+          "maxFaces": 300000
+        },
+        {
+          "type": "huggingface",
+          "prompt": "great horned owl gliding with wings fully spread, photorealistic feathers, tawny and brown plumage"
+        }
+      ]
+    },
+    {
+      "id": "scroll",
+      "kind": "model",
+      "out": "models/scroll.glb",
+      "normalize": {
+        "height": 0.6,
+        "pivot": "center"
+      },
+      "budget": {
+        "maxTriangles": 8000,
+        "textureSize": 1024
+      },
+      "sources": [
+        {
+          "type": "sketchfab",
+          "queries": [
+            "parchment scroll",
+            "old scroll"
+          ],
+          "minFaces": 500,
+          "maxFaces": 200000
+        },
+        {
+          "type": "huggingface",
+          "prompt": "partially unrolled aged parchment scroll with wooden handles and wax seal, photorealistic"
+        }
+      ]
+    },
+    {
+      "id": "lantern",
+      "kind": "model",
+      "out": "models/lantern.glb",
+      "normalize": {
+        "height": 1.1,
+        "pivot": "below"
+      },
+      "budget": {
+        "maxTriangles": 12000,
+        "textureSize": 1024
+      },
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "Lantern_01",
+          "resolution": "1k"
+        },
+        {
+          "type": "sketchfab",
+          "queries": [
+            "medieval iron lantern",
+            "old lantern"
+          ],
+          "minFaces": 500,
+          "maxFaces": 300000
+        },
+        {
+          "type": "huggingface",
+          "prompt": "hanging wrought iron medieval lantern with glass panes, photorealistic"
+        }
+      ]
+    },
+    {
+      "id": "sunset_sky",
+      "kind": "hdri",
+      "out": "hdri/sunset.hdr",
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "the_sky_is_on_fire",
+          "resolution": "2k"
+        },
+        {
+          "type": "polyhaven",
+          "id": "venice_sunset",
+          "resolution": "2k"
+        },
+        {
+          "type": "polyhaven",
+          "id": "kiara_1_dawn",
+          "resolution": "2k"
+        }
+      ]
+    },
+    {
+      "id": "ground",
+      "kind": "texture",
+      "out": "textures/ground",
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "aerial_grass_rock",
+          "resolution": "2k"
+        },
+        {
+          "type": "polyhaven",
+          "id": "forrest_ground_01",
+          "resolution": "2k"
+        },
+        {
+          "type": "polyhaven",
+          "id": "rocky_terrain_02",
+          "resolution": "2k"
+        }
+      ]
+    }
+  ]
+}
