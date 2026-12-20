@@ -1,88 +1,92 @@
 /**
- * Single source of truth for world layout + trembling first-person camera choreography.
- * All models are normalised by the asset pipeline (pivot at base, fixed height),
- * so placement here is deterministic. Units: metres.
+ * BANLOG Hero — Photorealistic 3D Depth-Displaced Owl Sanctuary Stage.
+ *
+ * Coordinate system:
+ *   Stage plane at z = 0, width = 24, height = 13.40 (matches 1920x1072 exterior.webp)
+ *   Foreground wet floor & braziers displace forward to z ≈ +2.1
+ *   Portal archway & Owl Door lock seamlessly at z = 0.0
+ *   Photorealistic Sanctuary Interior Hall sits behind the doorway at z = -5.5
  */
 
-export type Vec3 = [number, number, number]
-
-export type Placement = {
-  url: string
-  position: Vec3
-  rotationY: number
-  scale?: number
-}
-
-export const MODELS = {
-  castle: { url: '/assets/models/castle_entrance.glb', position: [0, 0, 0], rotationY: 0 },
-  tower: { url: '/assets/models/owl_tower.glb', position: [-28, 0, -76], rotationY: 0 },
-  mountains: { url: '/assets/models/mountain_backdrop.glb', position: [40, -6, -380], rotationY: 0, scale: 1.6 },
-  owl: { url: '/assets/models/owl.glb', position: [0, 0, 0], rotationY: 0 },
-  scroll: { url: '/assets/models/scroll.glb', position: [0, 0, 0], rotationY: 0 },
-  lantern: { url: '/assets/models/lantern.glb', position: [0, 0, 0], rotationY: 0 },
-} satisfies Record<string, Placement>
-
-export const HDRI = '/assets/hdri/sunset.hdr'
-export const GROUND_TEX = '/assets/textures/ground'
-
-export const TOWER_HEIGHT = 72
-export const TOWER_CENTER: Vec3 = MODELS.tower.position
-
-/** Lantern corridor guiding the trembling approach toward the gate */
-export const GATE_LANTERNS: { position: Vec3; tone: 'amber' | 'emerald' }[] = [
-  { position: [-6.8, 3.8, 42], tone: 'amber' },
-  { position: [6.8, 3.8, 42], tone: 'amber' },
-  { position: [-6.2, 4.4, 24], tone: 'amber' },
-  { position: [6.2, 4.4, 24], tone: 'amber' },
-  { position: [-7.2, 6.2, 9], tone: 'amber' },
-  { position: [7.2, 6.2, 9], tone: 'amber' },
-  { position: [-4.2, 10.6, 5.5], tone: 'emerald' },
-  { position: [4.2, 10.6, 5.5], tone: 'emerald' },
-]
-
-export const COLORS = {
+export const PALETTE = {
+  ink: '#020408',
   emerald: '#2dffb0',
   emeraldDeep: '#0f7a55',
   amber: '#ffb35c',
-  sunset: '#ff8a4c',
-  haze: '#1a1f24',
-}
-
-export type Shot = { at: number; pos: Vec3; look: Vec3; fov: number }
-
-/**
- * First-person trembling walk toward the gate -> pause/dread at the seal ->
- * gate parts open -> stepping inside the courtyard -> upward reveal of the Owl Tower.
- */
-export const SHOTS: Shot[] = [
-  // 0.00: Standing far down the misted path at human eye level (1.72m), looking up at the looming gate
-  { at: 0.0, pos: [0, 1.72, 62], look: [0, 9.5, 0], fov: 38 },
-  // 0.16: Hesitant steps forward between the first pair of flickering lanterns
-  { at: 0.16, pos: [0.45, 1.74, 41], look: [0, 8.2, 2], fov: 36 },
-  // 0.30: Closer, breathing heavier — FOV tightens nervously on the glowing owl seal
-  { at: 0.3, pos: [-0.3, 1.7, 21], look: [0, 7.6, 2], fov: 33 },
-  // 0.42: Right in front of the sealed gate — peak suspense before it unlocks
-  { at: 0.42, pos: [0, 1.72, 10.5], look: [0, 7.8, 1.5], fov: 32 },
-  // 0.56: Gate parts open! Stepping across the glowing threshold — FOV widens with wonder
-  { at: 0.56, pos: [0, 2.1, -2], look: [-4, 8.5, -28], fov: 46 },
-  // 0.72: Inside the inner courtyard, tilting up toward the Owl Tower
-  { at: 0.72, pos: [-6, 3.6, -24], look: [-24, 24, -72], fov: 48 },
-  // 0.88: Ascending sweep toward the tower crown
-  { at: 0.88, pos: [-14, 16, -42], look: [-28, 42, -76], fov: 44 },
-  // 1.00: Cresting into the sunset before the Universe Shift into the editorial magazine
-  { at: 1.0, pos: [-4, 34, -54], look: [-28, 52, -96], fov: 50 },
-]
-
-/** HUD beats inside the 3D Hero runway (0–1 hero progress) */
-export const BEATS = {
-  intro: [0, 0.16],
-  approach: [0.18, 0.42],
-  gate: [0.44, 0.66],
-  tower: [0.7, 0.98],
+  holy: '#d9fff0',
 } as const
 
-/** Gate-opening animation scrubs exactly as the viewer stands at the threshold and steps through */
-export const GATE_ANIMATION_WINDOW: [number, number] = [0.36, 0.58]
+export const STAGE = {
+  width: 24,
+  height: 13.4,
+  depthScale: 4.4,
+  depthBias: -2.2,
+} as const
 
-/** Owls + scrolls awaken once we pass through the gate */
-export const TOWER_LIFE_START = 0.52
+/** Exact pixel-calibrated gothic doorway coordinates in normalized UV (0..1) */
+export const DOOR_UV = {
+  uLeft: 0.448,
+  uSeam: 0.568,
+  uRight: 0.688,
+  vTop: 0.165,
+  vBottom: 0.618,
+} as const
+
+export function uvToWorld(u: number, v: number, z = 0): [number, number, number] {
+  return [(u - 0.5) * STAGE.width, (0.5 - v) * STAGE.height, z]
+}
+
+export const DOOR_WORLD = {
+  leftX: (DOOR_UV.uLeft - 0.5) * STAGE.width, // -1.248
+  seamX: (DOOR_UV.uSeam - 0.5) * STAGE.width, // +1.632
+  rightX: (DOOR_UV.uRight - 0.5) * STAGE.width, // +4.512
+  leafW: (DOOR_UV.uSeam - DOOR_UV.uLeft) * STAGE.width, // 2.880
+  topY: (0.5 - DOOR_UV.vTop) * STAGE.height, // +4.489
+  bottomY: (0.5 - DOOR_UV.vBottom) * STAGE.height, // -1.581
+  height: (DOOR_UV.vBottom - DOOR_UV.vTop) * STAGE.height, // 6.070
+  centerY: (0.5 - (DOOR_UV.vTop + DOOR_UV.vBottom) * 0.5) * STAGE.height, // +1.454
+} as const
+
+export type Shot = { at: number; pos: [number, number, number]; look: [number, number, number]; fov: number }
+
+/**
+ * First-person trembling walk up the moonlit stone steps toward the sculpted golden
+ * Owl Door → peak suspense at the glowing emerald seam → the two owl wings swing
+ * open in 3D → stepping inside the photorealistic gothic sanctuary hall.
+ */
+export const SHOTS: Shot[] = [
+  // 0.00: Wide establishing view at the foot of the wet moonlit steps — full castle, moon, braziers & Owl Door
+  { at: 0.0, pos: [0.0, -0.35, 13.4], look: [0.25, 0.25, 0], fov: 44 },
+  // 0.18: First hesitant steps up the wet stone stairs past the emerald braziers
+  { at: 0.18, pos: [0.55, 0.05, 11.4], look: [0.95, 0.75, 0], fov: 42 },
+  // 0.36: Passing between the two hooded lantern-bearing stone statues
+  { at: 0.36, pos: [1.15, 0.55, 7.8], look: [1.45, 1.15, 0], fov: 40 },
+  // 0.54: Top of the stairs — standing right before the towering sculpted golden Owl Door (peak dread)
+  { at: 0.54, pos: [1.58, 1.1, 4.4], look: [1.63, 1.38, 0], fov: 38 },
+  // 0.68: The sculpted golden Owl Door splits down the emerald seam and swings inward!
+  { at: 0.68, pos: [1.63, 1.25, 3.1], look: [1.63, 1.32, -5.5], fov: 42 },
+  // 0.84: Stepping through the open gothic archway into the glowing sanctuary hall
+  { at: 0.84, pos: [1.63, 1.22, 0.2], look: [1.63, 1.22, -6.0], fov: 48 },
+  // 1.00: Deep inside the Owl Sanctuary cathedral hall before transitioning to editorial magazine
+  { at: 1.0, pos: [1.63, 1.18, -2.0], look: [1.63, 1.18, -8.0], fov: 50 },
+]
+
+/** HUD beats inside the hero runway (0–1 progress) */
+export const BEATS = {
+  intro: [0, 0.14],
+  approach: [0.18, 0.42],
+  gate: [0.46, 0.62],
+  tower: [0.74, 0.94],
+} as const
+
+/** Sculpted Owl Door leaves swing open across this progress window */
+export const GATE_ANIMATION_WINDOW: [number, number] = [0.55, 0.76]
+
+/** Soft emerald-light bloom transition at the very end of the hero runway */
+export const WHITEOUT_WINDOW: [number, number] = [0.94, 1.0]
+
+/** Deterministic pseudo-random (render-pure) */
+export function hash(n: number) {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return s - Math.floor(s)
+}
