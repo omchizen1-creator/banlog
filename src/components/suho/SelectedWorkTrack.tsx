@@ -1,24 +1,20 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { EditorialPost } from '../../lib/zones'
+import { useScrollStore } from '../../scroll/store'
 import type { PlayerItem } from './FullscreenPlayer'
 
 const COVERS = [
   '/assets/editorial/oled.webp',
   '/assets/editorial/gaming.webp',
   '/assets/sanctuary/interior.webp',
-  '/assets/sanctuary/exterior.webp',
 ]
 
 /**
- * Exact 1:1 Suho Section 05 (`docs/suho-reference/06_work_horizontal_040.png`):
- * Pure #000000 black, pinned GSAP horizontal scroll track, top title with tiny italic `i`
- * info button, sharp-edged (radius: 0) large 16:9 video frame with next card peeking at edge,
- * 1px hairline timeline scrubber (`0:32 —|— 0:41` / `پایان ریل`), and `↓ ادامهٔ اسکرول`.
+ * Scene 3 — Pure-Black Full-Viewport 16:9 Cinema Showcase controlled by
+ * `workSlide` (wheel/swipe/arrows glide smoothly horizontally between slides).
  */
 export function SelectedWorkTrack({
   works,
@@ -27,70 +23,22 @@ export function SelectedWorkTrack({
   works: EditorialPost[]
   onPlay: (item: PlayerItem) => void
 }) {
-  const sectionRef = useRef<HTMLElement>(null)
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [progress, setProgress] = useState(0)
-  const [infoOpen, setInfoOpen] = useState<string | number | null>(null)
+  const workSlide = useScrollStore((s) => s.workSlide)
+  const setWorkSlide = useScrollStore((s) => s.setWorkSlide)
+  const [infoOpen, setInfoOpen] = useState(false)
 
-  const items = works.slice(0, 4)
-
-  useEffect(() => {
-    const section = sectionRef.current
-    const track = trackRef.current
-    if (!section || !track || items.length < 2) return
-
-    gsap.registerPlugin(ScrollTrigger)
-    const mm = gsap.matchMedia()
-
-    mm.add('(min-width: 821px) and (prefers-reduced-motion: no-preference)', () => {
-      const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 140)
-
-      const tween = gsap.to(track, {
-        x: () => getDist(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${Math.max(1200, getDist() * 1.15)}`,
-          pin: true,
-          scrub: 0.85,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => setProgress(self.progress),
-        },
-      })
-
-      return () => {
-        tween.scrollTrigger?.kill()
-        tween.kill()
-      }
-    })
-
-    return () => mm.revert()
-  }, [items.length])
-
-  const activeIdx = Math.min(items.length - 1, Math.round(progress * Math.max(0, items.length - 1)))
-  const current = items[activeIdx]
-  const totalSec = 41
-  const curSec = Math.round(progress * totalSec)
-  const fmt = (s: number) => `0:${String(s).padStart(2, '0')}`
-  const isEnd = progress > 0.94
+  const items = works.slice(0, 3)
+  const current = items[workSlide] ?? items[0]
+  const progress = items.length > 1 ? workSlide / (items.length - 1) : 1
+  const pct = `${Math.max(8, Math.round(progress * 100))}%`
 
   return (
-    <section
-      ref={sectionRef}
-      id="work"
-      className="s-work"
-      data-universe-theme="dark"
-      data-section-label="برگزیده‌ها"
-      aria-label="گزارش‌ها و ویدیوهای برگزیده"
-    >
-      {/* Top crisp tracked title + italic `i` info trigger */}
+    <section id="work" className="s-work s-work--stage" aria-label="گزارش‌ها و ویدیوهای برگزیده">
       <div className="s-work__head">
         <button
           type="button"
           className="s-work__info-btn"
-          onClick={() => setInfoOpen((prev) => (prev === current?.id ? null : current?.id ?? null))}
+          onClick={() => setInfoOpen((v) => !v)}
           aria-label="جزئیات گزارش"
         >
           i
@@ -103,30 +51,33 @@ export function SelectedWorkTrack({
         )}
       </div>
 
-      {current && infoOpen === current.id && current.excerpt && (
-        <div className="s-work__popover">{current.excerpt}</div>
-      )}
+      {infoOpen && current?.excerpt && <div className="s-work__popover">{current.excerpt}</div>}
 
-      {/* Horizontal sharp-edged 16:9 cinema track */}
       <div className="s-work__viewport">
-        <div ref={trackRef} className="s-work__track">
+        <div
+          className="s-work__track s-work__track--stage"
+          style={{ transform: `translate3d(${workSlide * 82}vw, 0, 0)` }}
+        >
           {items.map((item, idx) => {
             const cover = item.heroImageUrl || COVERS[idx % COVERS.length]
+            const active = idx === workSlide
             return (
-              <figure key={item.id} className="s-work__slide">
+              <figure key={item.id} className={`s-work__slide ${active ? 's-work__slide--active' : ''}`}>
                 <button
                   type="button"
                   className="s-work__frame"
-                  onClick={() =>
-                    onPlay({
-                      title: item.title,
-                      subtitle: item.excerpt,
-                      coverUrl: cover,
-                      duration: item.videoDuration ?? '08:42',
-                      videoUrl: item.videoUrl,
-                      slug: item.slug,
-                    })
-                  }
+                  onClick={() => {
+                    if (!active) setWorkSlide(idx)
+                    else
+                      onPlay({
+                        title: item.title,
+                        subtitle: item.excerpt,
+                        coverUrl: cover,
+                        duration: item.videoDuration ?? '08:42',
+                        videoUrl: item.videoUrl,
+                        slug: item.slug,
+                      })
+                  }}
                   aria-label={`پخش ${item.title}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -138,18 +89,17 @@ export function SelectedWorkTrack({
         </div>
       </div>
 
-      {/* Exact Suho 1px Hairline Timeline Scrubber + ↓ KEEP SCROLLING */}
       <div className="s-work__timeline">
         <div className="s-work__bar" dir="ltr">
-          <div className="s-work__bar-fill" style={{ width: `${Math.max(4, progress * 100)}%` }} />
-          <div className="s-work__bar-tick" style={{ left: `${Math.max(4, progress * 100)}%` }} />
+          <div className="s-work__bar-fill" style={{ width: pct }} />
+          <div className="s-work__bar-tick" style={{ left: pct }} />
         </div>
         <div className="s-work__times" dir="ltr">
-          <span>{isEnd ? 'END OF REEL' : fmt(curSec)}</span>
-          <span>{current?.videoDuration ?? '0:41'}</span>
+          <span>{workSlide === items.length - 1 ? 'END OF REEL' : `0${workSlide + 1} / 0${items.length}`}</span>
+          <span>{current?.videoDuration ?? '08:42'}</span>
         </div>
         <div className="s-work__cue">
-          <span>↓</span> {isEnd ? 'ویدیوهای کوتاه' : 'ادامهٔ اسکرول'}
+          <span>↓</span> {workSlide === items.length - 1 ? 'اسکرول برای ریلزها' : 'اسکرول برای ویدیوی بعدی'}
         </div>
       </div>
     </section>

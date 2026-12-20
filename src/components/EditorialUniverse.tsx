@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import type { EditorialPost, SiteConfig, ZoneId } from '../lib/zones'
+import { useScrollStore } from '../scroll/store'
 import { AboutSection } from './suho/AboutSection'
 import { ChapterCover } from './suho/ChapterCover'
-import { CinematicScrollEngine } from './suho/CinematicScrollEngine'
 import { ContactAsciiFooter } from './suho/ContactAsciiFooter'
 import { FullscreenPlayer, type PlayerItem } from './suho/FullscreenPlayer'
 import { SelectedWorkTrack } from './suho/SelectedWorkTrack'
@@ -20,15 +20,15 @@ export type HomeEditorialBundle = {
   spotlights: EditorialPost[]
 }
 
+function sceneState(idx: number, active: number) {
+  if (idx === active) return 'is-active'
+  return idx < active ? 'is-past' : 'is-next'
+}
+
 /**
- * Complete 1:1 Suho.studio 9-Section Architecture for BANLOG (Persian RTL):
- * 03. About (#f5f4f0 warm cream prose + 5 inline video pills)
- * 04. Chapter Cover ("در تحریریه." grainy light grey)
- * 05. Selected Work (#000000 pinned horizontal scroll track + 1px timeline scrubber)
- * 06. Short Form (grainy light grey unfurling 9:16 reels) + Chapter Cover ("خارج از تحریریه.")
- * 07. Ambient Spotlight Cards (full-viewport radial color washes + Digitalban store CTA)
- * 08. TRUST (grainy grey dual vertical marquees + DOF metrics + Canvas pixel particle dissolve)
- * 09. Contact Form (minimal hairline inputs -> Payload CMS) + Full-Bleed Multi-Color ASCII Footer
+ * Zero-Scrollbar Full-Viewport Worlds (Scenes 1–7):
+ * Each world occupies exactly 100dvh (`position: fixed; inset: 0; overflow: hidden`)
+ * and enters/exits with its own unique, non-repetitive cinematic transition.
  */
 export function EditorialUniverse({
   bundle,
@@ -37,42 +37,56 @@ export function EditorialUniverse({
   zoneCounts: Record<ZoneId, number>
 }) {
   const [activePlayer, setActivePlayer] = useState<PlayerItem | null>(null)
+  const activeScene = useScrollStore((s) => s.activeScene)
 
   return (
-    <main className="universes">
-      <CinematicScrollEngine />
-      <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
+    <main className="stage-worlds">
+      {/* Scene 1: Circular Portal Iris Expansion */}
+      <div className={`stage-scene stage-fx-iris ${sceneState(1, activeScene)}`}>
+        <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
+      </div>
 
-      <ChapterCover
-        id="work-cover"
-        title="در تحریریه."
-        subtitle="گزیده‌ای از گزارش‌های بلند، ویدیوهای تحلیلی و بررسی‌های تخصصی بان‌لاگ."
-        sectionLabel="برگزیده‌ها"
-      />
+      {/* Scene 2: Split-Aperture Horizontal Shutter */}
+      <div className={`stage-scene stage-fx-shutter ${sceneState(2, activeScene)}`}>
+        <ChapterCover
+          id="work-cover"
+          title="در تحریریه."
+          subtitle="گزیده‌ای از گزارش‌های بلند، ویدیوهای تحلیلی و بررسی‌های تخصصی بان‌لاگ."
+          sectionLabel="برگزیده‌ها"
+        />
+      </div>
 
-      <SelectedWorkTrack
-        works={bundle.videoFeatures.length ? bundle.videoFeatures : bundle.hotNews}
-        onPlay={setActivePlayer}
-      />
+      {/* Scene 3: Widescreen 2.39:1 Cinema Letterbox Open */}
+      <div className={`stage-scene stage-fx-letterbox ${sceneState(3, activeScene)}`}>
+        <SelectedWorkTrack
+          works={bundle.videoFeatures.length ? bundle.videoFeatures : bundle.hotNews}
+          onPlay={setActivePlayer}
+        />
+      </div>
 
-      <ShortFormTable reels={bundle.shortReels} onPlay={setActivePlayer} />
+      {/* Scene 4: 3D Perspective Flip + Unfurling 9:16 Reels */}
+      <div className={`stage-scene stage-fx-flip ${sceneState(4, activeScene)}`}>
+        <ShortFormTable reels={bundle.shortReels} onPlay={setActivePlayer} />
+      </div>
 
-      <ChapterCover
-        id="off-clock-cover"
-        title="خارج از تحریریه."
-        subtitle="نقدهای عمیق گیمینگ، سینما و کالبدشکافی گجت‌های فروشگاه دیجیتال‌بان."
-        sectionLabel="نقد و گیم"
-      />
+      {/* Scene 5: Diagonal Cinema Curtain Sweep */}
+      <div className={`stage-scene stage-fx-diagonal ${sceneState(5, activeScene)}`}>
+        <SpotlightFilms
+          spotlights={bundle.spotlights.slice(0, 1)}
+          settings={bundle.settings}
+          onPlay={setActivePlayer}
+        />
+      </div>
 
-      <SpotlightFilms
-        spotlights={bundle.spotlights}
-        settings={bundle.settings}
-        onPlay={setActivePlayer}
-      />
+      {/* Scene 6: Cinema Camera Rack-Focus Zoom (Blur -> Sharp) */}
+      <div className={`stage-scene stage-fx-rackfocus ${sceneState(6, activeScene)}`}>
+        <TrustSection />
+      </div>
 
-      <TrustSection />
-
-      <ContactAsciiFooter settings={bundle.settings} />
+      {/* Scene 7: Rising Void Portal + Hairline Contact & Multi-Color ASCII Footer */}
+      <div className={`stage-scene stage-fx-void ${sceneState(7, activeScene)}`}>
+        <ContactAsciiFooter settings={bundle.settings} />
+      </div>
 
       <FullscreenPlayer item={activePlayer} onClose={() => setActivePlayer(null)} />
     </main>

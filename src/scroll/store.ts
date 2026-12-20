@@ -11,7 +11,17 @@ export type ActiveSection = {
 
 export type WipePhase = 'idle' | 'in' | 'out'
 
-/** `?p=0.42` pins the hero journey to a fixed progress (QA / art direction). */
+export const SCENE_META: { id: string; label: string; theme: DockTheme }[] = [
+  { id: 'hero', label: 'خانه', theme: 'dark' },
+  { id: 'about', label: 'درباره', theme: 'light' },
+  { id: 'cover', label: 'در تحریریه', theme: 'light' },
+  { id: 'work', label: 'برگزیده‌ها', theme: 'dark' },
+  { id: 'shorts', label: 'ریلز', theme: 'light' },
+  { id: 'spotlights', label: 'نقد و گیم', theme: 'accent' },
+  { id: 'trust', label: 'اعتماد', theme: 'light' },
+  { id: 'contact', label: 'تماس', theme: 'dark' },
+]
+
 function readOverride(): number | null {
   if (typeof window === 'undefined') return null
   const raw = new URLSearchParams(window.location.search).get('p')
@@ -21,16 +31,20 @@ function readOverride(): number | null {
 }
 
 type ScrollState = {
-  /** 0 → 1 across the 3D Owl Sanctuary hero runway */
+  /** 0 → 1 progress inside Scene 0 (3D Owl Sanctuary walk & door opening) */
   progress: number
-  /** 0 → 1 Universe Shift handoff from 3D Hero into Light Editorial Cream */
+  /** 0 → 1 handoff (1 when activeScene > 0 so WebGL auto-pauses cleanly) */
   shiftProgress: number
-  /** pinned hero progress from `?p=` (ignores scroll when set) */
   override: number | null
-  /** true once the loader has finished and the user may scroll */
   ready: boolean
   lenis: Lenis | null
-  /** Adaptive rectangular bottom dock theme driven by the active section */
+  /** Active full-viewport scene index (0..SCENE_META.length - 1) */
+  activeScene: number
+  /** Sub-step inside Scene 0 (0=wide, 1=stairs, 2=door opening) or Scene 3 (work slide) */
+  heroStep: number
+  workSlide: number
+  isTransitioning: boolean
+
   dockTheme: DockTheme
   activeSection: ActiveSection
   drawerOpen: boolean
@@ -44,11 +58,12 @@ type ScrollState = {
   setActiveSection: (s: ActiveSection) => void
   setDrawerOpen: (open: boolean) => void
   toggleDrawer: () => void
-  /** smooth-scroll to a hero runway position (0–1) */
+  setHeroStep: (step: number) => void
+  setWorkSlide: (slide: number) => void
+  setIsTransitioning: (v: boolean) => void
+  goToScene: (idx: number) => void
   goTo: (p: number) => void
-  /** scroll to a DOM section id or top with optional vertical-column refraction wipe */
   navigateToSection: (selector: string, opts?: { wipe?: boolean }) => void
-  /** runs the 7-column refraction wipe and fires midpoint callback while screen is covered */
   triggerWipe: (onMidpoint?: () => void) => void
 }
 
@@ -56,14 +71,31 @@ const initialOverride = readOverride()
 let wipeTimer1: ReturnType<typeof setTimeout> | null = null
 let wipeTimer2: ReturnType<typeof setTimeout> | null = null
 
+const SELECTOR_TO_SCENE: Record<string, number> = {
+  '#top': 0,
+  '#hero': 0,
+  '#universe-editorial': 1,
+  '#about': 1,
+  '#work-cover': 2,
+  '#work': 3,
+  '#shorts': 4,
+  '#personal-edits': 5,
+  '#clients': 6,
+  '#contact': 7,
+}
+
 export const useScrollStore = create<ScrollState>((set, get) => ({
   progress: initialOverride ?? 0,
   shiftProgress: 0,
   override: initialOverride,
   ready: false,
   lenis: null,
+  activeScene: 0,
+  heroStep: 0,
+  workSlide: 0,
+  isTransitioning: false,
   dockTheme: 'dark',
-  activeSection: { id: 'hero-runway', label: 'خانه' },
+  activeSection: { id: 'hero', label: 'خانه' },
   drawerOpen: false,
   wipePhase: 'idle',
 
@@ -72,14 +104,7 @@ export const useScrollStore = create<ScrollState>((set, get) => ({
     set({ progress })
   },
   setShiftProgress: (shiftProgress) => set({ shiftProgress }),
-  setReady: (ready) => {
-    set({ ready })
-    const l = get().lenis
-    if (l) {
-      if (ready) l.start()
-      else l.stop()
-    }
-  },
+  setReady: (ready) => set({ ready }),
   setLenis: (lenis) => set({ lenis }),
   setDockTheme: (dockTheme) => {
     if (get().dockTheme !== dockTheme) set({ dockTheme })
@@ -89,17 +114,23 @@ export const useScrollStore = create<ScrollState>((set, get) => ({
   },
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
+  setHeroStep: (heroStep) => set({ heroStep }),
+  setWorkSlide: (workSlide) => set({ workSlide }),
+  setIsTransitioning: (isTransitioning) => set({ isTransitioning }),
 
-  goTo: (p) => {
-    const hero = document.getElementById('hero-runway')
-    const max = hero
-      ? Math.max(1, hero.offsetHeight - window.innerHeight)
-      : Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-    const y = Math.max(0, Math.min(1, p)) * max
-    const l = get().lenis
-    if (l) l.scrollTo(y, { duration: 2.6, easing: (t) => 1 - Math.pow(1 - t, 4) })
-    else window.scrollTo({ top: y, behavior: 'smooth' })
+  goToScene: (idx) => {
+    const clamped = Math.max(0, Math.min(SCENE_META.length - 1, idx))
+    const meta = SCENE_META[clamped]
+    set({
+      activeScene: clamped,
+      dockTheme: meta.theme,
+      activeSection: { id: meta.id, label: meta.label },
+      shiftProgress: clamped > 0 ? 1 : 0,
+      drawerOpen: false,
+    })
   },
+
+  goTo: (p) => set({ progress: Math.max(0, Math.min(1, p)) }),
 
   triggerWipe: (onMidpoint) => {
     if (wipeTimer1) clearTimeout(wipeTimer1)
@@ -108,25 +139,15 @@ export const useScrollStore = create<ScrollState>((set, get) => ({
     wipeTimer1 = setTimeout(() => {
       onMidpoint?.()
       set({ wipePhase: 'out' })
-      wipeTimer2 = setTimeout(() => {
-        set({ wipePhase: 'idle' })
-      }, 620)
-    }, 520)
+      wipeTimer2 = setTimeout(() => set({ wipePhase: 'idle' }), 560)
+    }, 440)
   },
 
   navigateToSection: (selector, opts = { wipe: true }) => {
-    const jump = () => {
-      const el = selector === '#top' ? null : document.querySelector<HTMLElement>(selector)
-      const top = el ? el.getBoundingClientRect().top + window.scrollY : 0
-      const l = get().lenis
-      if (l) l.scrollTo(top, { immediate: Boolean(opts.wipe), duration: opts.wipe ? 0 : 1.8 })
-      else window.scrollTo({ top, behavior: opts.wipe ? 'auto' : 'smooth' })
-    }
-    if (opts.wipe) get().triggerWipe(jump)
-    else {
-      set({ drawerOpen: false })
-      jump()
-    }
+    const targetIdx = SELECTOR_TO_SCENE[selector] ?? 0
+    const apply = () => get().goToScene(targetIdx)
+    if (opts.wipe) get().triggerWipe(apply)
+    else apply()
   },
 }))
 

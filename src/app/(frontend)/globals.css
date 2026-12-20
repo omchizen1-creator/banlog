@@ -1169,3 +1169,144 @@ html.lenis, html.lenis body { height: auto; }
   .s-work__viewport { overflow-x: auto; scroll-snap-type: x mandatory; }
   .s-work__slide { scroll-snap-align: center; }
 }
+
+/* ---------- Zero-Scrollbar 100dvh Full-Viewport Cinematic Stage Engine ---------- */
+html, body {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.stage-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #020408;
+}
+
+.stage-worlds {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage-scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity, clip-path, filter;
+  transition:
+    transform 0.92s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.75s ease,
+    clip-path 0.95s cubic-bezier(0.76, 0, 0.24, 1),
+    filter 0.85s ease;
+}
+
+.stage-scene.is-active {
+  pointer-events: auto;
+  z-index: 12;
+}
+
+/* Scene 0 (3D Hero): scales into depth when exiting */
+.stage-scene--hero { opacity: 1; transform: scale(1); }
+.stage-scene--hero.is-past { opacity: 0; transform: perspective(1400px) scale(1.16); }
+
+/* Transition 1 — Circular Portal Iris Expansion */
+.stage-fx-iris.is-next { clip-path: circle(0% at 50% 50%); opacity: 0.4; }
+.stage-fx-iris.is-active { clip-path: circle(145% at 50% 50%); opacity: 1; }
+.stage-fx-iris.is-past { clip-path: circle(145% at 50% 50%); transform: scale(0.92); opacity: 0; }
+
+/* Transition 2 — Split-Aperture Horizontal Shutter */
+.stage-fx-shutter.is-next { clip-path: inset(0% 50% 0% 50%); opacity: 0.5; }
+.stage-fx-shutter.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
+.stage-fx-shutter.is-past { clip-path: inset(0% 0% 0% 0%); transform: scale(1.06); opacity: 0; }
+
+/* Transition 3 — Widescreen 2.39:1 Cinema Letterbox Open */
+.stage-fx-letterbox.is-next { clip-path: inset(48% 0% 48% 0%); opacity: 0.6; }
+.stage-fx-letterbox.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
+.stage-fx-letterbox.is-past { clip-path: inset(0% 0% 0% 0%); transform: scale(0.92); opacity: 0; }
+
+/* Transition 4 — 3D Perspective Flip-In */
+.stage-fx-flip.is-next { transform: perspective(1400px) rotateX(24deg) translateY(22vh) scale(0.86); opacity: 0; }
+.stage-fx-flip.is-active { transform: perspective(1400px) rotateX(0deg) translateY(0) scale(1); opacity: 1; }
+.stage-fx-flip.is-past { transform: perspective(1400px) rotateX(-18deg) translateY(-14vh) scale(0.9); opacity: 0; }
+
+/* Transition 5 — Diagonal Cinema Curtain Sweep */
+.stage-fx-diagonal.is-next { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); opacity: 0.5; }
+.stage-fx-diagonal.is-active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: 1; }
+.stage-fx-diagonal.is-past { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: 0; }
+
+/* Transition 6 — Cinema Camera Rack-Focus Zoom */
+.stage-fx-rackfocus.is-next { transform: scale(1.24); filter: blur(18px); opacity: 0; }
+.stage-fx-rackfocus.is-active { transform: scale(1); filter: blur(0px); opacity: 1; }
+.stage-fx-rackfocus.is-past { transform: scale(0.88); filter: blur(14px); opacity: 0; }
+
+/* Transition 7 — Rising Void Portal + Multi-Color ASCII Footer */
+.stage-fx-void.is-next { clip-path: inset(100% 0% 0% 0%); opacity: 0.6; }
+.stage-fx-void.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
+.stage-fx-void.is-past { clip-path: inset(0% 0% 0% 0%); opacity: 0; }
+
+/* Fit inner sections cleanly into 100dvh */
+.stage-scene > section,
+.stage-scene > footer,
+.stage-scene > .s-spotlights,
+.stage-scene .s-spot {
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+}
+.stage-scene .s-work__track--stage {
+  transition: transform 0.78s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.stage-scene .s-work__slide {
+  opacity: 0.45;
+  transform: scale(0.92);
+  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stage-scene .s-work__slide--active {
+  opacity: 1;
+  transform: scale(1);
+}
+.stage-scene .s-contact {
+  display: grid;
+  grid-template-rows: 1fr 34vh;
+  overflow: hidden;
+}
+.stage-scene .s-contact__upper {
+  min-height: 0 !important;
+  padding: 28px 24px 16px !important;
+}
+.stage-scene .s-ascii {
+  height: 34vh !important;
+  min-height: 0 !important;
+}
+
+/* Minimal Scene Progress Dots (replaces browser scrollbar) */
+.stage-dots {
+  position: fixed;
+  top: 50%;
+  inset-inline-start: 18px;
+  transform: translateY(-50%);
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stage-dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+}
+.stage-dot--active {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  transform: scale(1.6);
+}
