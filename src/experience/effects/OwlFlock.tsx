@@ -68,4 +68,8 @@ export function OwlFlock() {
   )
 }
 
-useGLTF.preload(MODELS.owl.url)
+import assetsStatus from '../../generated/assets-status.json'
+
+if (assetsStatus.owl) {
+  useGLTF.preload(MODELS.owl.url)
+}

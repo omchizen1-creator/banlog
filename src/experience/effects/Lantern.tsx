@@ -22,4 +22,8 @@ export function Lantern({ tone }: { tone: 'amber' | 'emerald' }) {
   return <primitive object={scene} scale={1.6} />
 }
 
-useGLTF.preload(MODELS.lantern.url)
+import assetsStatus from '../../generated/assets-status.json'
+
+if (assetsStatus.lantern) {
+  useGLTF.preload(MODELS.lantern.url)
+}

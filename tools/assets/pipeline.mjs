@@ -27,6 +27,7 @@ const PUBLIC = path.join(root, 'public/assets')
 const CACHE = path.join(root, '.asset-cache')
 const LOCK = path.join(here, 'assets.lock.json')
 const CREDITS = path.join(root, 'src/generated/credits.json')
+const STATUS = path.join(root, 'src/generated/assets-status.json')
 
 const args = process.argv.slice(2)
 const flag = (n) => args.includes(`--${n}`)
@@ -93,4 +94,8 @@ fs.writeFileSync(
   CREDITS,
   JSON.stringify(Object.values(lock).map((l) => l.credit).filter(Boolean), null, 2),
 )
-console.log(`\nDone: ${results.length} asset(s) built. Credits → src/generated/credits.json`)
+const statusMap = Object.fromEntries(
+  manifest.assets.map((asset) => [asset.id, fs.existsSync(path.join(PUBLIC, asset.out))]),
+)
+fs.writeFileSync(STATUS, JSON.stringify(statusMap, null, 2) + '\n')
+console.log(`\nDone: ${results.length} asset(s) built. Credits → src/generated/credits.json, Status → src/generated/assets-status.json`)

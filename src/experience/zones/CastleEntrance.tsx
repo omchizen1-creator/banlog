@@ -10,12 +10,18 @@ import { useScrubbedAnimation } from '../lib/useScrubbedAnimation'
 import { useScrollStore } from '../../scroll/store'
 import { Lantern } from '../effects/Lantern'
 import { Safe } from '../lib/Safe'
+import assetsStatus from '../../generated/assets-status.json'
 
-export function CastleEntrance() {
-  const { position, rotationY, url } = MODELS.castle
+function CastleMesh() {
+  const { url } = MODELS.castle
   const gltf = useGLTF(url)
   const scene = useMemo(() => prepareModel(gltf.scene, { envIntensity: 0.9 }), [gltf.scene])
   useScrubbedAnimation(gltf.animations, scene, GATE_ANIMATION_WINDOW)
+  return <primitive object={scene} />
+}
+
+export function CastleEntrance() {
+  const { position, rotationY } = MODELS.castle
 
   // The emerald seal at the gate swells as the camera approaches, then releases as we pass through.
   const seal = useRef<PointLight>(null)
@@ -30,19 +36,25 @@ export function CastleEntrance() {
 
   return (
     <group position={position} rotation-y={rotationY}>
-      <primitive object={scene} />
+      {assetsStatus.castle_entrance && (
+        <Safe name="castle_entrance">
+          <CastleMesh />
+        </Safe>
+      )}
 
-      <pointLight ref={seal} position={[0, 7, 4]} color={COLORS.emerald} distance={38} decay={2} />
+      <pointLight ref={seal} position={[0, 7, 4]} color={COLORS.emerald} distance={48} decay={2} />
 
       {GATE_LANTERNS.map((l, i) => (
         <group key={i} position={l.position}>
-          <Safe name="lantern">
-            <Lantern tone={l.tone} />
-          </Safe>
+          {assetsStatus.lantern && (
+            <Safe name="lantern">
+              <Lantern tone={l.tone} />
+            </Safe>
+          )}
           <pointLight
             color={l.tone === 'amber' ? COLORS.amber : COLORS.emerald}
-            intensity={l.tone === 'amber' ? 55 : 35}
-            distance={18}
+            intensity={l.tone === 'amber' ? 65 : 42}
+            distance={22}
             decay={2}
           />
         </group>
@@ -51,4 +63,6 @@ export function CastleEntrance() {
   )
 }
 
-useGLTF.preload(MODELS.castle.url)
+if (assetsStatus.castle_entrance) {
+  useGLTF.preload(MODELS.castle.url)
+}

@@ -6,16 +6,21 @@ import { RepeatWrapping, SRGBColorSpace } from 'three'
 import { COLORS, GROUND_TEX, HDRI, MODELS } from './scene.config'
 import { prepareModel } from './lib/prepareModel'
 import { Safe } from './lib/Safe'
+import assetsStatus from '../generated/assets-status.json'
 
 /** Sunset HDRI (Poly Haven) lights and backgrounds the world; drei Sky is the fallback. */
 export function Atmosphere() {
   return (
     <>
-      <Safe name="hdri" fallback={<Sky sunPosition={[-120, 8, -200]} turbidity={8} rayleigh={2.4} mieCoefficient={0.006} />}>
-        <Environment files={HDRI} background environmentIntensity={0.85} backgroundIntensity={1.1} />
-      </Safe>
+      {assetsStatus.sunset_sky ? (
+        <Safe name="hdri" fallback={<Sky sunPosition={[-120, 8, -200]} turbidity={8} rayleigh={2.4} mieCoefficient={0.006} />}>
+          <Environment files={HDRI} background environmentIntensity={0.85} backgroundIntensity={1.1} />
+        </Safe>
+      ) : (
+        <Sky sunPosition={[-120, 8, -200]} turbidity={8} rayleigh={2.4} mieCoefficient={0.006} />
+      )}
 
-      <fog attach="fog" args={[COLORS.haze, 70, 520]} />
+      <fog attach="fog" args={[COLORS.haze, 55, 420]} />
 
       {/* Key light aligned with the HDRI sun: low, warm, long shadows */}
       <directionalLight
@@ -35,12 +40,16 @@ export function Atmosphere() {
       />
       <hemisphereLight args={['#ffd8b0', '#1b2a22', 0.35]} />
 
-      <Safe name="ground">
-        <Ground />
-      </Safe>
-      <Safe name="mountains">
-        <Mountains />
-      </Safe>
+      {assetsStatus.ground && (
+        <Safe name="ground">
+          <Ground />
+        </Safe>
+      )}
+      {assetsStatus.mountain_backdrop && (
+        <Safe name="mountains">
+          <Mountains />
+        </Safe>
+      )}
     </>
   )
 }
