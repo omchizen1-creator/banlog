@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { VideoEditorStudio, type VideoEditExport } from './VideoEditorStudio'
 
 interface StaffUser {
   id: string | number
@@ -22,7 +23,6 @@ interface EditorialPost {
   _status?: string
   excerpt?: string
   rating?: number
-  videoDuration?: string
   updatedAt?: string
 }
 
@@ -35,47 +35,140 @@ interface InboxMessage {
   status?: string
 }
 
-type TopModule = 'overview' | 'sections' | 'editor' | 'media' | 'writers' | 'settings'
-type SiteSectionKey = 'about' | 'showreel' | 'work' | 'shorts' | 'spotlights' | 'trust' | 'footer'
+type GroupKey = 'dashboard' | 'home' | 'editorial' | 'studio' | 'team'
+type PageKey =
+  | 'overview'
+  | 'home-hero'
+  | 'home-about'
+  | 'home-showreel'
+  | 'home-work'
+  | 'home-shorts'
+  | 'home-offclock'
+  | 'home-spotlights'
+  | 'home-trust'
+  | 'home-footer'
+  | 'home-dock'
+  | 'ed-write'
+  | 'ed-list'
+  | 'ed-messages'
+  | 'studio-video'
+  | 'studio-photo'
+  | 'studio-slots'
+  | 'team-writers'
+  | 'team-store'
 
-interface SiteDraftConfig {
+interface HomeConfig {
+  heroTitle: string
+  heroSub: string
+  heroWords: string
+  heroCredit: string
   aboutLead: string
   aboutBody: string
   chapterTitle: string
   chapterSub: string
-  workSlide1Title: string
-  workSlide2Title: string
-  workSlide3Title: string
-  shortsHeading: string
+  work1: string
+  work2: string
+  work3: string
+  shortsTitle: string
   shortsSub: string
-  spot1Title: string
-  spot2Title: string
-  spot3Title: string
+  offclockTitle: string
+  offclockSub: string
+  spot1: string
+  spot2: string
+  spot3: string
   spot3StoreLabel: string
   trustWord: string
   contactHeading: string
   meteorRate: number
+  dockStoreLabel: string
 }
 
-const DEFAULT_SITE_DRAFT: SiteDraftConfig = {
+const DEFAULT_HOME: HomeConfig = {
+  heroTitle: 'بان‌لاگ',
+  heroSub: 'مرکز خبر و تحلیل دنیای دیجیتال',
+  heroWords: 'تکنولوژی · گیمینگ · سینما · تحلیل',
+  heroCredit: 'از خانوادهٔ فروشگاه دیجیتال‌بان',
   aboutLead: 'سلام، خوش آمدید. اینجا بان‌لاگ است.',
   aboutBody:
-    'مرکز خبر و تحلیل دنیای تکنولوژی، سخت‌افزار، گیمینگ و سینما؛ جایی که خبرها را عمیق می‌شکافیم و برای تماشای بررسی ویدیویی و خرید کالاها شما را به فروشگاه دیجیتال‌بان وصل می‌کنیم.',
+    'مرکز خبر و تحلیل فناوری، گیمینگ و سینما؛ ویدیوهای بررسی کالا در فروشگاه دیجیتال‌بان منتشر می‌شوند و اینجا عمیق دربارهٔ دنیای دیجیتال می‌نویسیم.',
   chapterTitle: 'در تحریریه.',
-  chapterSub: 'گزیده‌ای از گزارش‌های ویژه، تحلیل‌های عمیق و پوشش خبری تحریریهٔ بان‌لاگ.',
-  workSlide1Title: 'گزارش ویژه: نسل جدید نمایشگرهای Tandem OLED',
-  workSlide2Title: 'تحلیل صنعت گیم: بازگشت بزرگ کنسول‌های دستی',
-  workSlide3Title: 'مقایسه و راهنمای انتخاب هدفون‌های پرچمدار',
-  shortsHeading: 'ویدیوهای کوتاه',
-  shortsSub: 'خلاصهٔ سریع اخبار تکنولوژی، تریلرهای گیم و گزارش‌های کوتاه سینما در بان‌لاگ.',
-  spot1Title: 'رصدخانهٔ گیمینگ',
-  spot2Title: 'سینما و نور',
-  spot3Title: 'راهنمای انتخاب گجت',
+  chapterSub: 'گزیده‌ای از گزارش‌های ویژه و تحلیل‌های تخصصی تیم بان‌لاگ.',
+  work1: 'گزارش ویژه: نسل جدید نمایشگرهای Tandem OLED',
+  work2: 'تحلیل صنعت گیم: بازگشت بزرگ کنسول‌های دستی',
+  work3: 'راهنمای انتخاب هدفون‌های پرچمدار (بررسی ویدیویی در دیجیتال‌بان)',
+  shortsTitle: 'ویدیوهای کوتاه',
+  shortsSub: 'خلاصهٔ سریع اخبار تکنولوژی، تریلرهای گیم و گزارش‌های کوتاه سینما.',
+  offclockTitle: 'خارج از تحریریه',
+  offclockSub: 'پرونده‌های ویژهٔ گیمینگ، نقد سینما و راهنمای خرید دیجیتال‌بان.',
+  spot1: 'رصدخانهٔ گیمینگ',
+  spot2: 'سینما و نور',
+  spot3: 'راهنمای انتخاب گجت',
   spot3StoreLabel: 'تماشای بررسی ویدیویی و خرید در دیجیتال‌بان ↗',
   trustWord: 'اعتماد',
   contactHeading: 'بیایید گزارش بعدی را بسازیم.',
   meteorRate: 3,
+  dockStoreLabel: 'فروشگاه دیجیتال‌بان ↗',
 }
+
+const SIDEBAR_TREE: {
+  key: GroupKey
+  label: string
+  tip: string
+  items: { key: PageKey; label: string; tip: string }[]
+}[] = [
+  {
+    key: 'dashboard',
+    label: 'داشبورد',
+    tip: 'نمای کلی سلامت سامانه، آمار اخبار و دسترسی سریع',
+    items: [{ key: 'overview', label: 'اطلاعات کلی و آمار', tip: 'مشاهدهٔ تعداد خبرها، نویسندگان و وضعیت آنلاین بان‌لاگ' }],
+  },
+  {
+    key: 'home',
+    label: 'صفحهٔ اصلی (به ترتیب)',
+    tip: 'تمام ۱۰ بخش صفحهٔ اول از ورودی ۳بعدی تا فوتر کهکشانی، به ترتیب دقیق نمایش',
+    items: [
+      { key: 'home-hero', label: '۰۱ · ورودی ۳بعدی و دروازه', tip: 'ویرایش تیتر، زیرتیتر و کلمات چرخان روی صحنهٔ ۳بعدی دروازهٔ جغد' },
+      { key: 'home-about', label: '۰۲ · بخش درباره و ۵ کپسول', tip: 'ویرایش متن معرفی بان‌لاگ و کپسول‌های ویدیویی درون متن' },
+      { key: 'home-showreel', label: '۰۳ · فصل در تحریریه و شوریل', tip: 'ویرایش تیتر برش مورب و پلیر شوریل اصلی' },
+      { key: 'home-work', label: '۰۴ · کاروسل مشکی گزارش‌ها', tip: 'ویرایش جداگانهٔ ۳ گزارش ویژه در کاروسل افقی مشکی' },
+      { key: 'home-shorts', label: '۰۵ · ویدیوهای کوتاه (۹:۱۶)', tip: 'ویرایش عنوان و ۳ کارت عمودی اخبار سریع و تریلرها' },
+      { key: 'home-offclock', label: '۰۶ · کاور خارج از تحریریه', tip: 'ویرایش تیتر معکوس‌رنگ و توضیح بخش پرونده‌های ویژه' },
+      { key: 'home-spotlights', label: '۰۷ · ۳ پروندهٔ ویژه (اسپات‌لایت)', tip: 'ویرایش جداگانهٔ گیمینگ، سینما و نور، و راهنمای گجت' },
+      { key: 'home-trust', label: '۰۸ · بخش اعتماد و برندها', tip: 'ویرایش تیتر مرکزی اعتماد و برندهای همکار' },
+      { key: 'home-footer', label: '۰۹ · تماس و فوتر کهکشانی', tip: 'ویرایش فرم تماس و تنظیم نرخ شهاب‌سنگ‌های کهکشان ماتریکسی' },
+      { key: 'home-dock', label: '۱۰ · نوار ناوبری پایین (داک)', tip: 'ویرایش برچسب‌های منوی پایین و لینک فروشگاه دیجیتال‌بان' },
+    ],
+  },
+  {
+    key: 'editorial',
+    label: 'تحریریه و خبرها',
+    tip: 'اتاق نگارش خبر و تحلیل (سبک زومیت)، لیست مطالب و پیام‌های مخاطبان',
+    items: [
+      { key: 'ed-write', label: 'نوشتن خبر / تحلیل جدید', tip: 'ویرایشگر کامل خبر، تحلیل، سئو و لینک بررسی ویدیویی در دیجیتال‌بان' },
+      { key: 'ed-list', label: 'فهرست همهٔ مطالب', tip: 'مشاهدهٔ تمام خبرهای منتشرشده و پیش‌نویس‌های تحریریه' },
+      { key: 'ed-messages', label: 'پیام‌های مخاطبان', tip: 'پیام‌های دریافتی از فرم تماس پایین صفحهٔ اصلی' },
+    ],
+  },
+  {
+    key: 'studio',
+    label: 'استودیو تدوین',
+    tip: 'تدوینگر پیشرفتهٔ ویدیو (۴ تراک + LUT + زیرنویس + صدا) و ویرایشگر عکس',
+    items: [
+      { key: 'studio-video', label: 'تدوینگر حرفه‌ای ویدیو', tip: 'تدوینگر پیشرفته با تایم‌لاین ۴ لایه، برش، LUT سینمایی، زیرنویس و میکسر صدا' },
+      { key: 'studio-photo', label: 'ویرایشگر عکس', tip: 'تنظیم نور، کنتراست، اشباع، برش ۱۶:۹ / ۹:۱۶ و پریست سینمایی عکس‌ها' },
+      { key: 'studio-slots', label: 'کادرهای رسانهٔ سایت', tip: 'نمای کلی همهٔ کادرهای تصویری و ویدیویی صفحهٔ اصلی' },
+    ],
+  },
+  {
+    key: 'team',
+    label: 'تیم و تنظیمات',
+    tip: 'مدیریت نویسندگان، سطح دسترسی و تنظیمات اتصال فروشگاه دیجیتال‌بان',
+    items: [
+      { key: 'team-writers', label: 'نویسندگان و کاربری', tip: 'افزودن نویسندهٔ جدید، نام کاربری، رمز عبور و مدیریت نقش‌ها' },
+      { key: 'team-store', label: 'اتصال دیجیتال‌بان', tip: 'تنظیم لینک رسمی فروشگاه دیجیتال‌بان (کاملاً جدا از دیتابیس فروشگاه)' },
+    ],
+  },
+]
 
 const ZONE_LABELS: Record<string, string> = {
   'owl-tower': 'اخبار داغ تکنولوژی',
@@ -84,109 +177,82 @@ const ZONE_LABELS: Record<string, string> = {
   'artifact-vault': 'راهنمای انتخاب گجت (پیوند دیجیتال‌بان)',
 }
 
-const FORMAT_LABELS: Record<string, string> = {
-  article: 'خبر / گزارش تحلیلی',
-  'video-feature': 'گزارش ویژه (کاروسل افقی)',
-  'short-reel': 'ویدیوی کوتاه خبری (۹:۱۶)',
-  'deep-analysis': 'پروندهٔ تحلیلی عمیق',
-  'gadget-review': 'راهنمای خرید و مقایسهٔ فنی',
-}
-
 const ROLE_LABELS: Record<string, string> = {
   admin: 'مدیر کل',
   editor: 'سردبیر / ویراستار',
   writer: 'نویسنده',
 }
 
-const SPECIALTY_LABELS: Record<string, string> = {
-  tech: 'اخبار و تحلیل تکنولوژی',
-  gaming: 'گیمینگ و صنعت بازی',
-  cinema: 'سینما، سریال و کارگردانی',
-  gadgets: 'راهنمای خرید و مقایسهٔ گجت',
-}
-
 const MEDIA_SLOTS = [
   { id: 'oled', title: 'گزارش نمایشگر Tandem OLED', src: '/assets/editorial/oled.webp', slot: 'اسلاید ۱ کاروسل + شوریل' },
-  { id: 'handheld', title: 'تحلیل کنسول‌های دستی', src: '/assets/editorial/handheld.webp', slot: 'اسلاید ۲ کاروسل + ویدیو کوتاه ۲' },
-  { id: 'cinema', title: 'سینما و نور (لنز آنامورفیک)', src: '/assets/editorial/cinema.webp', slot: 'اسپات‌لایت ۲ (سینما) + ویدیو کوتاه ۳' },
-  { id: 'headphones', title: 'راهنمای هدفون‌های پرچمدار', src: '/assets/editorial/headphones.webp', slot: 'اسپات‌لایت ۳ + اسلاید ۳ کاروسل' },
-  { id: 'controller', title: 'رصدخانهٔ گیمینگ', src: '/assets/editorial/controller.webp', slot: 'اسپات‌لایت ۱ (گیمینگ) + ویدیو کوتاه ۱' },
-  { id: 'cathedral', title: 'تالار جغد بان‌لاگ', src: '/assets/editorial/cathedral.webp', slot: 'کپسول معرفی درباره + خارج از تحریریه' },
+  { id: 'handheld', title: 'تحلیل کنسول‌های دستی', src: '/assets/editorial/handheld.webp', slot: 'اسلاید ۲ کاروسل + کوتاه ۲' },
+  { id: 'cinema', title: 'سینما و نور (لنز آنامورفیک)', src: '/assets/editorial/cinema.webp', slot: 'اسپات‌لایت ۲ + کوتاه ۳' },
+  { id: 'headphones', title: 'راهنمای هدفون‌های پرچمدار', src: '/assets/editorial/headphones.webp', slot: 'اسپات‌لایت ۳ + اسلاید ۳' },
+  { id: 'controller', title: 'رصدخانهٔ گیمینگ', src: '/assets/editorial/controller.webp', slot: 'اسپات‌لایت ۱ + کوتاه ۱' },
+  { id: 'cathedral', title: 'تالار جغد بان‌لاگ', src: '/assets/editorial/cathedral.webp', slot: 'معرفی درباره + خارج از تحریریه' },
 ]
 
 /**
- * Liara-Inspired Independent Persian RTL Control Panel (/panel) for BANLOG:
- * - Two-level navigation (Top horizontal modules + Right RTL sidebar with mint-cyan active gradient)
- * - Separated site section editor with instant Live Split Preview
- * - Zoomit-grade Rich Writing Studio (formatting toolbar, quotes, SEO, Digitalban store video link)
- * - Built-in Image Filter/Crop Canvas Studio & Video Trim/Caption Timeline Tool
- * - Writer & Role RBAC Management (100% separate from digitalban.ir)
- * - Strict Floating Viewport-Aware Persian Tooltip Engine on EVERY single element (`data-tip`)
+ * Simplified, Ultra-Organized Liara-Style Control Panel (/panel):
+ * - Single clean top bar (NO duplicate horizontal module strip!)
+ * - One Right RTL Accordion Sidebar organizing ALL 10 homepage/hero sections in exact top-to-bottom order + Editorial + Pro Video NLE + Team
+ * - Instant Live Split Preview + Strict Floating Persian Tooltips on EVERY tool
  */
 export function EditorialPanel() {
   const [me, setMe] = useState<StaffUser | null>(null)
   const [loading, setLoading] = useState(true)
-  const [topMod, setTopMod] = useState<TopModule>('overview')
-  const [sectionKey, setSectionKey] = useState<SiteSectionKey>('about')
-  const [mediaSub, setMediaSub] = useState<'image' | 'video' | 'slots'>('image')
+  const [openGroups, setOpenGroups] = useState<Record<GroupKey, boolean>>({
+    dashboard: true,
+    home: true,
+    editorial: false,
+    studio: true,
+    team: false,
+  })
+  const [page, setPage] = useState<PageKey>('home-hero')
   const [livePreview, setLivePreview] = useState(true)
   const [notice, setNotice] = useState('')
-
-  // Floating viewport-aware Persian tooltip state (strict rule across entire panel)
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null)
 
-  // Login state
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPass, setLoginPass] = useState('')
   const [loginErr, setLoginErr] = useState('')
 
-  // Live CMS state
   const [posts, setPosts] = useState<EditorialPost[]>([])
   const [writers, setWriters] = useState<StaffUser[]>([])
   const [messages, setMessages] = useState<InboxMessage[]>([])
-  const [draft, setDraft] = useState<SiteDraftConfig>(DEFAULT_SITE_DRAFT)
+  const [home, setHome] = useState<HomeConfig>(DEFAULT_HOME)
 
-  // Rich Article Writing Studio state
+  // Writing studio state
   const [pTitle, setPTitle] = useState('')
   const [pZone, setPZone] = useState('owl-tower')
-  const [pFormat, setPFormat] = useState('article')
   const [pExcerpt, setPExcerpt] = useState('')
   const [pBody, setPBody] = useState('')
-  const [pVideoUrl, setPVideoUrl] = useState('')
-  const [pDuration, setPDuration] = useState('04:20')
   const [pRating, setPRating] = useState('9.2')
-  const [pTags, setPTags] = useState('تکنولوژی، تحلیل، دیجیتال‌بان')
   const [pStoreName, setPStoreName] = useState('')
   const [pStoreUrl, setPStoreUrl] = useState('')
   const [pPublish, setPPublish] = useState(false)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
 
-  // Image & Video Editing Studio state
-  const [selectedMediaId, setSelectedMediaId] = useState('cinema')
-  const [imgBright, setImgBright] = useState(102)
-  const [imgContrast, setImgContrast] = useState(106)
-  const [imgSat, setImgSat] = useState(104)
-  const [imgAspect, setImgAspect] = useState<'16/9' | '9/16' | '1/1'>('16/9')
-  const [imgFlip, setImgFlip] = useState(false)
-  const [vidStart, setVidStart] = useState(4)
-  const [vidEnd, setVidEnd] = useState(48)
-  const [vidSpeed, setVidSpeed] = useState('1.0x')
-  const [vidCaption, setVidCaption] = useState('گزارش اختصاصی تحریریهٔ بان‌لاگ')
+  // Photo editor state
+  const [photoId, setPhotoId] = useState('cinema')
+  const [photoBright, setPhotoBright] = useState(102)
+  const [photoContrast, setPhotoContrast] = useState(108)
+  const [photoSat, setPhotoSat] = useState(104)
+  const [photoFlip, setPhotoFlip] = useState(false)
+  const [liveVideoOverlay, setLiveVideoOverlay] = useState<string>('')
 
-  // Writer Creation state
+  // Writer state
   const [wName, setWName] = useState('')
   const [wUsername, setWUsername] = useState('')
   const [wEmail, setWEmail] = useState('')
   const [wPassword, setWPassword] = useState('')
   const [wRole, setWRole] = useState<'writer' | 'editor' | 'admin'>('writer')
-  const [wSpec, setWSpec] = useState('tech')
 
   const flash = (msg: string) => {
     setNotice(msg)
-    setTimeout(() => setNotice(''), 4200)
+    setTimeout(() => setNotice(''), 4000)
   }
 
-  // Strict global floating Persian tooltip listener (never clipped!)
   const handlePointerOver = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = (e.target as HTMLElement)?.closest?.('[data-tip]') as HTMLElement | null
     if (!target) {
@@ -227,18 +293,21 @@ export function EditorialPanel() {
   const wordCount = useMemo(() => pBody.trim().split(/\s+/).filter(Boolean).length, [pBody])
   const estMinutes = Math.max(1, Math.ceil(wordCount / 180))
 
+  const activeBreadcrumb = useMemo(() => {
+    for (const g of SIDEBAR_TREE) {
+      const found = g.items.find((i) => i.key === page)
+      if (found) return `${g.label}  ›  ${found.label}`
+    }
+    return 'کنترل‌پنل بان‌لاگ'
+  }, [page])
+
   const insertFormat = (prefix: string, suffix = '') => {
     const el = bodyRef.current
     if (!el) return
-    const start = el.selectionStart
-    const end = el.selectionEnd
-    const selected = pBody.slice(start, end) || 'متن نمونه'
-    const next = pBody.slice(0, start) + prefix + selected + suffix + pBody.slice(end)
-    setPBody(next)
-    setTimeout(() => {
-      el.focus()
-      el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length)
-    }, 0)
+    const s = el.selectionStart
+    const e = el.selectionEnd
+    const sel = pBody.slice(s, e) || 'عبارت کلیدی'
+    setPBody(pBody.slice(0, s) + prefix + sel + suffix + pBody.slice(e))
   }
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -274,17 +343,10 @@ export function EditorialPanel() {
       body: JSON.stringify({
         title: pTitle,
         zone: pZone,
-        format: pFormat,
+        format: 'article',
         excerpt: pExcerpt,
         readingTime: estMinutes,
-        videoUrl: pVideoUrl || undefined,
-        videoDuration: pDuration || undefined,
         rating: pRating ? Number(pRating) : undefined,
-        tags: pTags
-          .split(/[،,]/)
-          .map((t) => t.trim())
-          .filter(Boolean)
-          .map((tag) => ({ tag })),
         workflow: pPublish && canPub ? 'approved' : 'review',
         _status: pPublish && canPub ? 'published' : 'draft',
         storeProduct: pStoreName
@@ -299,7 +361,6 @@ export function EditorialPanel() {
     setPTitle('')
     setPExcerpt('')
     setPBody('')
-    setPVideoUrl('')
     setPStoreName('')
     setPStoreUrl('')
     flash(pPublish && canPub ? '✓ خبر/مقاله با موفقیت منتشر شد.' : '✓ پیش‌نویس برای بازبینی سردبیر ثبت شد.')
@@ -318,7 +379,6 @@ export function EditorialPanel() {
         email: wEmail,
         password: wPassword,
         roles: [wRole],
-        specialty: wSpec,
         active: true,
       }),
     })
@@ -347,8 +407,13 @@ export function EditorialPanel() {
     }
   }
 
-  const selectedMedia = MEDIA_SLOTS.find((m) => m.id === selectedMediaId) || MEDIA_SLOTS[0]
-  const activeFilterCss = `brightness(${imgBright}%) contrast(${imgContrast}%) saturate(${imgSat}%)`
+  const handleVideoExport = (exp: VideoEditExport) => {
+    setLiveVideoOverlay(`${exp.caption} (${exp.speed}x · ${exp.aspect})`)
+    flash(`✓ تدوین ویدیو با موفقیت روی «${exp.targetSlot}» اعمال شد.`)
+  }
+
+  const selectedPhoto = MEDIA_SLOTS.find((m) => m.id === photoId) || MEDIA_SLOTS[0]
+  const activeFilterCss = `brightness(${photoBright}%) contrast(${photoContrast}%) saturate(${photoSat}%)`
 
   if (loading) {
     return (
@@ -367,7 +432,7 @@ export function EditorialPanel() {
             <h1>ورود به کنترل‌پنل تحریریه</h1>
             <p>این پنل ۱۰۰٪ از فروشگاه دیجیتال‌بان جداست. نویسندگان و سردبیران با حساب اختصاصی وارد می‌شوند.</p>
             <form onSubmit={handleLogin} className="lp-form">
-              <label data-tip="ایمیل اختصاصی تحریریه که مدیر کل برای شما ثبت کرده است">
+              <label data-tip="ایمیل سازمانی ثبت‌شده توسط مدیر کل بان‌لاگ">
                 <span>ایمیل ورود</span>
                 <input type="email" dir="ltr" required value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="editor@banlog.ir" />
               </label>
@@ -376,12 +441,10 @@ export function EditorialPanel() {
                 <input type="password" dir="ltr" required value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder="••••••••" />
               </label>
               {loginErr && <div className="lp-err">{loginErr}</div>}
-              <button type="submit" className="lp-btn-mint" data-tip="ورود به میز کار کامل بان‌لاگ شامل ویرایشگر بخش‌ها، استودیو عکس/ویدیو و پیش‌نمایش زنده">
-                ورود به کنسول بان‌لاگ
-              </button>
+              <button type="submit" className="lp-btn-mint" data-tip="ورود به پنل کامل بان‌لاگ">ورود به کنسول بان‌لاگ</button>
             </form>
             <div className="lp-login-foot">
-              <Link href="/admin" data-tip="پنل فنی Payload CMS برای ساخت اولین مدیر کل یا مدیریت عمیق دیتابیس">پنل فنی /admin ↗</Link>
+              <Link href="/admin" data-tip="پنل فنی Payload CMS برای ساخت اولین مدیر کل">پنل فنی /admin ↗</Link>
               <Link href="/" data-tip="بازگشت به صفحهٔ اصلی مجلهٔ بان‌لاگ">← بازگشت به سایت</Link>
             </div>
           </div>
@@ -396,17 +459,15 @@ export function EditorialPanel() {
 
   return (
     <div className="lp-root" dir="rtl" onMouseOver={handlePointerOver} onMouseLeave={() => setTip(null)}>
-      {/* LEVEL 1: LIARA-STYLE TOP GLOBAL HEADER */}
+      {/* CLEAN SINGLE-ROW TOP BAR (NO DUPLICATE HORIZONTAL MENU!) */}
       <header className="lp-header">
         <div className="lp-header-right">
-          <div className="lp-logo" data-tip="بان‌لاگ — مرکز خبر و تحلیل دیجیتال‌بان">
+          <div className="lp-logo" data-tip="کنسول مستقل تحریریهٔ بان‌لاگ">
             <svg viewBox="0 0 60 28" width="24" height="12"><path d="M4 7 C13 7 22 13 26 22 C17 23 8 17 4 7 Z M56 7 C47 7 38 13 34 22 C43 23 52 17 56 7 Z" fill="#63f5b8" /></svg>
             <strong>بان‌لاگ</strong>
           </div>
           <span className="lp-divider" />
-          <span className="lp-workspace" data-tip="فضای کاری مستقل تحریریه؛ هیچ داده‌ای با فروشگاه دیجیتال‌بان تداخل ندارد">تحریریهٔ بان‌لاگ</span>
-          <Link href="/" className="lp-top-link" data-tip="مشاهدهٔ صفحهٔ اصلی سایت در تب فعلی">نمایش سایت</Link>
-          <Link href="/admin" className="lp-top-link" data-tip="باز کردن پنل فنی کامل Payload CMS برای دسترسی مستقیم به کلکسیون‌ها">پنل فنی CMS</Link>
+          <span className="lp-crumb" data-tip="مسیر دقیق بخشی که هم‌اکنون در حال ویرایش آن هستید">{activeBreadcrumb}</span>
         </div>
 
         <div className="lp-header-left">
@@ -414,481 +475,300 @@ export function EditorialPanel() {
             type="button"
             className={`lp-preview-toggle ${livePreview ? 'is-on' : ''}`}
             onClick={() => setLivePreview((v) => !v)}
-            data-tip="فعال/غیرفعال کردن پیش‌نمایش زنده در کنار پنل تا هر تغییری را لحظه‌ای روی سایت ببینید بدون نیاز به خروج از پنل"
+            data-tip="روشن یا خاموش کردن پیش‌نمایش زنده در سمت چپ تا هر تغییری را همان لحظه ببینید"
           >
-            {livePreview ? '◉ پیش‌نمایش زنده: روشن' : '○ پیش‌نمایش زنده: خاموش'}
+            {livePreview ? '◉ پیش‌نمایش زنده' : '○ پیش‌نمایش خاموش'}
           </button>
-          <span className="lp-pill-ok" data-tip="وضعیت سرور، دیتابیس مستقل و اتصال لینک‌های فروشگاه دیجیتال‌بان کاملاً سالم است">● عملیاتی</span>
+          <span className="lp-pill-ok" data-tip="سایت و پایگاه‌دادهٔ مستقل بان‌لاگ آنلاین است">● عملیاتی</span>
+          <Link href="/" className="lp-top-link" data-tip="مشاهدهٔ صفحهٔ اصلی سایت">نمایش سایت ↗</Link>
           <div className="lp-user-chip" data-tip={`واردشده با نقش: ${me.roles?.map((r) => ROLE_LABELS[r] || r).join(' / ')}`}>
             <span>{me.name || me.email}</span>
-            <button type="button" onClick={handleLogout} data-tip="خروج امن از حساب کاربری تحریریه">خروج</button>
+            <button type="button" onClick={handleLogout} data-tip="خروج امن از حساب کاربری">خروج</button>
           </div>
         </div>
       </header>
 
-      {/* LEVEL 2: LIARA-STYLE HORIZONTAL MODULE STRIP */}
-      <nav className="lp-modbar">
-        {(
-          [
-            ['overview', 'اطلاعات کلی', 'داشبورد وضعیت سایت، تعداد اخبار، نویسندگان فعال و آمار کل'],
-            ['sections', 'بخش‌های سایت', 'ویرایش جداگانهٔ تک‌تک بخش‌های صفحهٔ اصلی (درباره، شوریل، کاروسل، اسپات‌لایت، فوتر کهکشانی)'],
-            ['editor', 'اتاق خبر و نگارش', 'ویرایشگر حرفه‌ای نگارش خبر، نقد و تحلیل (مانند زومیت) با ابزارهای نوشتاری و لینک دیجیتال‌بان'],
-            ['media', 'استودیو عکس و ویدیو', 'ابزارهای تدوین عکس (نور، کنتراست، برش ۱۶:۹ و ۹:۱۶) و تدوین ویدیو (برش زمانی، سرعت، زیرنویس)'],
-            ['writers', 'نویسندگان و کاربری', 'افزودن نویسندهٔ جدید، ساخت نام کاربری و رمز عبور و مدیریت سطح دسترسی'],
-            ['settings', 'پیام‌ها و تنظیمات', 'پیام‌های مخاطبان، لینک فروشگاه دیجیتال‌بان و تنظیمات فوتر کهکشانی'],
-          ] as [TopModule, string, string][]
-        ).map(([id, label, tipText]) => (
-          <button
-            key={id}
-            type="button"
-            className={`lp-mod-btn ${topMod === id ? 'is-active' : ''}`}
-            onClick={() => setTopMod(id)}
-            data-tip={tipText}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
       {notice && <div className="lp-toast">{notice}</div>}
 
-      {/* BODY: RIGHT SIDEBAR + MAIN WORKSPACE + OPTIONAL LIVE SPLIT PREVIEW */}
-      <div className={`lp-body ${livePreview ? 'has-preview' : ''}`}>
-        {/* RIGHT RTL SIDEBAR WITH SIGNATURE MINT-CYAN ACTIVE BAR */}
+      {/* CLEAN 3-COLUMN WORKSPACE: SINGLE ORGANIZED RIGHT ACCORDION SIDEBAR + MAIN + LIVE PREVIEW */}
+      <div className={`lp-body ${livePreview && page !== 'studio-video' ? 'has-preview' : ''}`}>
         <aside className="lp-sidebar">
-          <div className="lp-side-head">banlog-console</div>
-          {topMod === 'sections' ? (
-            (
-              [
-                ['about', '۰۱ · بخش درباره', 'ویرایش متن معرفی و ۵ کپسول ویدیویی ابتدای سایت'],
-                ['showreel', '۰۲ · در تحریریه و شوریل', 'ویرایش تیتر فصل و پلیر شوریل اصلی'],
-                ['work', '۰۳ · کاروسل گزارش‌ها', 'ویرایش ۳ اسلاید افقی گزارش‌های ویژه روی پس‌زمینهٔ مشکی'],
-                ['shorts', '۰۴ · ویدیوهای کوتاه', 'ویرایش تیتر و ۳ کارت عمودی ۹:۱۶ اخبار سریع'],
-                ['spotlights', '۰۵ · پرونده‌های ویژه', 'ویرایش جداگانهٔ ۳ اسپات‌لایت (گیمینگ، سینما، راهنمای گجت)'],
-                ['trust', '۰۶ · اعتماد و برندها', 'ویرایش تیتر اعتماد و برندهای همکار'],
-                ['footer', '۰۷ · تماس و فوتر کهکشانی', 'ویرایش تیتر تماس و شدت عبور شهاب‌سنگ‌ها در فوتر ماتریکسی'],
-              ] as [SiteSectionKey, string, string][]
-            ).map(([k, label, tipText]) => (
-              <button
-                key={k}
-                type="button"
-                className={`lp-side-item ${sectionKey === k ? 'is-active' : ''}`}
-                onClick={() => setSectionKey(k)}
-                data-tip={tipText}
-              >
-                {label}
-              </button>
-            ))
-          ) : topMod === 'media' ? (
-            (
-              [
-                ['image', 'ویرایشگر عکس', 'تنظیم روشنایی، کنتراست، اشباع رنگ، قرینه‌سازی و نسبت ابعاد عکس‌ها'],
-                ['video', 'تدوین و برش ویدیو', 'تعیین زمان شروع/پایان ویدیو، سرعت پخش و زیرنویس روی ویدیو'],
-                ['slots', 'کادرهای صفحهٔ اصلی', 'مشاهده و مدیریت تمام کادرهای پرشده با تصاویر و ویدیوها'],
-              ] as ['image' | 'video' | 'slots', string, string][]
-            ).map(([k, label, tipText]) => (
-              <button
-                key={k}
-                type="button"
-                className={`lp-side-item ${mediaSub === k ? 'is-active' : ''}`}
-                onClick={() => setMediaSub(k)}
-                data-tip={tipText}
-              >
-                {label}
-              </button>
-            ))
-          ) : (
-            (
-              [
-                ['overview', 'اطلاعات کلی', 'نمای کلی سلامت سیستم و آمار محتوای بان‌لاگ'],
-                ['sections', 'بخش‌های صفحهٔ اصلی', 'تغییر مستقیم بخش‌های سایت با پیش‌نمایش زنده'],
-                ['editor', 'اتاق خبر و نگارش', 'نوشتن خبر و تحلیل با نوار ابزار کامل'],
-                ['media', 'استودیو عکس و ویدیو', 'تدوین عکس و برش ویدیو پیش از انتشار'],
-                ['writers', 'نویسندگان و دسترسی', 'مدیریت حساب‌های نویسندگان و نقش‌ها'],
-                ['settings', 'پیام‌ها و تنظیمات', 'مدیریت پیام‌های فرم تماس و تنظیمات فروشگاه'],
-              ] as [TopModule, string, string][]
-            ).map(([k, label, tipText]) => (
-              <button
-                key={k}
-                type="button"
-                className={`lp-side-item ${topMod === k ? 'is-active' : ''}`}
-                onClick={() => setTopMod(k)}
-                data-tip={tipText}
-              >
-                {label}
-              </button>
-            ))
-          )}
-        </aside>
-
-        {/* CENTER WORKSPACE */}
-        <main className="lp-main">
-          {topMod === 'overview' && (
-            <div className="lp-stack">
-              <div className="lp-kpis">
-                <div className="lp-kpi" data-tip="تعداد کل اخبار، نقدها و تحلیل‌های ثبت‌شده در دیتابیس مستقل بان‌لاگ">
-                  <strong>{posts.length}</strong>
-                  <span>خبر و تحلیل ثبت‌شده</span>
-                </div>
-                <div className="lp-kpi" data-tip="تعداد اعضای تحریریه دارای دسترسی ورود به کنترل‌پنل">
-                  <strong>{writers.length}</strong>
-                  <span>نویسنده و سردبیر</span>
-                </div>
-                <div className="lp-kpi" data-tip="تعداد پیام‌های ارسال‌شده از فرم تماس پایین سایت">
-                  <strong>{messages.length}</strong>
-                  <span>پیام مخاطبان</span>
-                </div>
-              </div>
-              <div className="lp-card">
-                <div className="lp-kv"><span>شناسهٔ سامانه</span><strong dir="ltr">banlog-editorial</strong></div>
-                <div className="lp-kv"><span>نوع محتوا</span><strong>خبر، تحلیل فناوری، گیمینگ و سینما (سبک زومیت)</strong></div>
-                <div className="lp-kv"><span>ارتباط با دیجیتال‌بان</span><strong>لینک مستقیم به بررسی ویدیویی و خرید کالا (دیتابیس ۱۰۰٪ مجزا)</strong></div>
-                <div className="lp-kv"><span>وضعیت انتشار</span><span className="lp-badge-green">روشن</span></div>
-              </div>
-            </div>
-          )}
-
-          {topMod === 'sections' && (
-            <div className="lp-card">
-              <h2>ویرایش بخش انتخاب‌شده — تغییرات فوراً در پیش‌نمایش زنده اعمال می‌شود</h2>
-              {sectionKey === 'about' && (
-                <div className="lp-form">
-                  <label data-tip="جملهٔ اول خوش‌آمدگویی که در ابتدای صفحهٔ درباره نمایش داده می‌شود">
-                    <span>تیتر معرفی بخش درباره</span>
-                    <input value={draft.aboutLead} onChange={(e) => setDraft({ ...draft, aboutLead: e.target.value })} />
-                  </label>
-                  <label data-tip="متن اصلی معرفی هویت خبری و تحلیلی بان‌لاگ و پیوند به فروشگاه دیجیتال‌بان">
-                    <span>پاراگراف اصلی درباره</span>
-                    <textarea rows={4} value={draft.aboutBody} onChange={(e) => setDraft({ ...draft, aboutBody: e.target.value })} />
-                  </label>
-                </div>
-              )}
-              {sectionKey === 'showreel' && (
-                <div className="lp-form">
-                  <label data-tip="تیتر بزرگ فصل دوم که روی انیمیشن برش مورب مشکی به روشن ظاهر می‌شود">
-                    <span>تیتر فصل دوم</span>
-                    <input value={draft.chapterTitle} onChange={(e) => setDraft({ ...draft, chapterTitle: e.target.value })} />
-                  </label>
-                  <label data-tip="زیرتیتر توضیحی زیر عنوان فصل در تحریریه">
-                    <span>زیرتیتر توضیحی</span>
-                    <input value={draft.chapterSub} onChange={(e) => setDraft({ ...draft, chapterSub: e.target.value })} />
-                  </label>
-                </div>
-              )}
-              {sectionKey === 'work' && (
-                <div className="lp-form">
-                  <label data-tip="عنوان اسلاید اول در کاروسل افقی مشکی">
-                    <span>عنوان گزارش ویژه ۱</span>
-                    <input value={draft.workSlide1Title} onChange={(e) => setDraft({ ...draft, workSlide1Title: e.target.value })} />
-                  </label>
-                  <label data-tip="عنوان اسلاید دوم در کاروسل افقی مشکی">
-                    <span>عنوان گزارش ویژه ۲</span>
-                    <input value={draft.workSlide2Title} onChange={(e) => setDraft({ ...draft, workSlide2Title: e.target.value })} />
-                  </label>
-                  <label data-tip="عنوان اسلاید سوم در کاروسل افقی مشکی">
-                    <span>عنوان گزارش ویژه ۳</span>
-                    <input value={draft.workSlide3Title} onChange={(e) => setDraft({ ...draft, workSlide3Title: e.target.value })} />
-                  </label>
-                </div>
-              )}
-              {sectionKey === 'shorts' && (
-                <div className="lp-form">
-                  <label data-tip="تیتر ستون کناری بخش ویدیوهای کوتاه ۹:۱۶">
-                    <span>تیتر بخش ویدیوهای کوتاه</span>
-                    <input value={draft.shortsHeading} onChange={(e) => setDraft({ ...draft, shortsHeading: e.target.value })} />
-                  </label>
-                  <label data-tip="توضیح کوتاه زیر تیتر بخش ویدیوهای کوتاه خبری و سینمایی">
-                    <span>توضیح بخش</span>
-                    <input value={draft.shortsSub} onChange={(e) => setDraft({ ...draft, shortsSub: e.target.value })} />
-                  </label>
-                </div>
-              )}
-              {sectionKey === 'spotlights' && (
-                <div className="lp-form">
-                  <label data-tip="عنوان اسپات‌لایت اول با تم زیتونی/مرجانی (گیمینگ)">
-                    <span>اسپات‌لایت ۱ (گیمینگ)</span>
-                    <input value={draft.spot1Title} onChange={(e) => setDraft({ ...draft, spot1Title: e.target.value })} />
-                  </label>
-                  <label data-tip="عنوان اسپات‌لایت دوم با تم بنفش/طلایی (سینما و کارگردانی)">
-                    <span>اسپات‌لایت ۲ (سینما و نور)</span>
-                    <input value={draft.spot2Title} onChange={(e) => setDraft({ ...draft, spot2Title: e.target.value })} />
-                  </label>
-                  <label data-tip="عنوان اسپات‌لایت سوم با تم زمردی (راهنمای انتخاب گجت)">
-                    <span>اسپات‌لایت ۳ (راهنمای گجت)</span>
-                    <input value={draft.spot3Title} onChange={(e) => setDraft({ ...draft, spot3Title: e.target.value })} />
-                  </label>
-                  <label data-tip="متن دکمهٔ هدایت خواننده به بررسی ویدیویی و صفحهٔ خرید در فروشگاه دیجیتال‌بان">
-                    <span>متن لینک فروشگاه دیجیتال‌بان</span>
-                    <input value={draft.spot3StoreLabel} onChange={(e) => setDraft({ ...draft, spot3StoreLabel: e.target.value })} />
-                  </label>
-                </div>
-              )}
-              {sectionKey === 'trust' && (
-                <div className="lp-form">
-                  <label data-tip="کلمهٔ مرکزی بزرگ که هنگام اسکرول به ذرات پیکسلی آبی و زمردی پودر می‌شود">
-                    <span>کلمهٔ مرکزی بخش اعتماد</span>
-                    <input value={draft.trustWord} onChange={(e) => setDraft({ ...draft, trustWord: e.target.value })} />
-                  </label>
-                </div>
-              )}
-              {sectionKey === 'footer' && (
-                <div className="lp-form">
-                  <label data-tip="تیتر بزرگ بالای فرم تماس در پس‌زمینهٔ کهکشانی">
-                    <span>تیتر فرم تماس</span>
-                    <input value={draft.contactHeading} onChange={(e) => setDraft({ ...draft, contactHeading: e.target.value })} />
-                  </label>
-                  <label data-tip="تنظیم نرخ عبور شهاب‌سنگ‌ها در آسمان کهکشانی ماتریکسی فوتر (۱ آرام تا ۵ پرشهاب)">
-                    <span>سرعت و تعداد شهاب‌سنگ‌های فوتر ({draft.meteorRate})</span>
-                    <input type="range" min={1} max={5} value={draft.meteorRate} onChange={(e) => setDraft({ ...draft, meteorRate: Number(e.target.value) })} />
-                  </label>
-                </div>
-              )}
-              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ تنظیمات بخش ذخیره شد و در پیش‌نمایش اعمال گردید.')} data-tip="ذخیرهٔ تغییرات این بخش و انتشار روی نمای زنده">
-                ذخیرهٔ تغییرات این بخش ✓
-              </button>
-            </div>
-          )}
-
-          {topMod === 'editor' && (
-            <form onSubmit={handleCreatePost} className="lp-card">
-              <h2>اتاق خبر و نگارش تحلیلی (سبک زومیت)</h2>
-              <label data-tip="تیتر اصلی خبر یا مقالهٔ تحلیلی — واضح، دقیق و سئومحور بنویسید">
-                <span>عنوان خبر / مقاله</span>
-                <input required value={pTitle} onChange={(e) => setPTitle(e.target.value)} placeholder="مثلاً: تحلیل معماری تراشهٔ جدید و تاثیر آن بر بازی‌های ۲۰۲۶" />
-              </label>
-              <div className="lp-row">
-                <label data-tip="دسته‌بندی اصلی مطلب در تحریریهٔ بان‌لاگ">
-                  <span>دسته‌بندی</span>
-                  <select value={pZone} onChange={(e) => setPZone(e.target.value)}>
-                    {Object.entries(ZONE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                  </select>
-                </label>
-                <label data-tip="محل و قالب نمایش این مطلب در صفحهٔ اصلی و آرشیو">
-                  <span>قالب نمایش</span>
-                  <select value={pFormat} onChange={(e) => setPFormat(e.target.value)}>
-                    {Object.entries(FORMAT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                  </select>
-                </label>
-              </div>
-              <label data-tip="خلاصهٔ ۱ تا ۲ خطی که زیر تیتر و در نتایج جست‌وجوی گوگل دیده می‌شود">
-                <span>لید (خلاصهٔ کوتاه)</span>
-                <textarea rows={2} value={pExcerpt} onChange={(e) => setPExcerpt(e.target.value)} placeholder="خلاصهٔ کوتاه خبر یا تحلیل…" />
-              </label>
-
-              {/* FULL WRITING TOOLBAR WITH PERSIAN TOOLTIPS */}
-              <div className="lp-toolbar">
-                <button type="button" onClick={() => insertFormat('**', '**')} data-tip="پررنگ کردن (Bold) بخش انتخاب‌شدهٔ متن">B</button>
-                <button type="button" onClick={() => insertFormat('*', '*')} data-tip="مورب کردن (Italic) برای تأکید یا نام انگلیسی">I</button>
-                <button type="button" onClick={() => insertFormat('\n## ', '\n')} data-tip="درج تیتر میانی H2 برای ساختارمند کردن مقالهٔ بلند">H2</button>
-                <button type="button" onClick={() => insertFormat('\n### ', '\n')} data-tip="درج زیرتیتر H3">H3</button>
-                <button type="button" onClick={() => insertFormat('\n> «', '»\n')} data-tip="درج باکس نقل‌قول تحریریه">«نقل‌قول»</button>
-                <button type="button" onClick={() => insertFormat('\n- ', '\n')} data-tip="درج لیست نقطه‌ای برای جمع‌بندی یا مشخصات فنی">• لیست</button>
-                <button type="button" onClick={() => insertFormat('\n[باکس تحلیل]: ', '\n')} data-tip="درج باکس نکتهٔ تخصصی تحریریه">باکس نکته</button>
-                <span className="lp-wc" data-tip="شمارش زندهٔ کلمات و زمان تخمینی مطالعه">{wordCount} کلمه · {estMinutes} دقیقه</span>
-              </div>
-              <textarea
-                ref={bodyRef}
-                rows={5}
-                value={pBody}
-                onChange={(e) => setPBody(e.target.value)}
-                placeholder="متن کامل خبر یا تحلیل را اینجا بنویسید…"
-                data-tip="بدنهٔ اصلی مقاله؛ از نوار ابزار بالا برای تیتر، نقل‌قول و لیست استفاده کنید"
-              />
-
-              <div className="lp-row">
-                <label data-tip="نام کالای مرتبط در فروشگاه دیجیتال‌بان جهت هدایت خواننده به بررسی ویدیویی و خرید">
-                  <span>محصول مرتبط در دیجیتال‌بان</span>
-                  <input value={pStoreName} onChange={(e) => setPStoreName(e.target.value)} placeholder="مثلاً: هدفون سونی XM6" />
-                </label>
-                <label data-tip="لینک مستقیم صفحهٔ بررسی ویدیویی و خرید این محصول در digitalban.ir">
-                  <span>لینک بررسی ویدیویی در digitalban.ir</span>
-                  <input dir="ltr" value={pStoreUrl} onChange={(e) => setPStoreUrl(e.target.value)} placeholder="https://digitalban.ir/..." />
-                </label>
-              </div>
-              <div className="lp-row">
-                <label data-tip="برچسب‌های کلیدی جداشده با ویرگول برای سئو و جست‌وجو">
-                  <span>برچسب‌ها (SEO)</span>
-                  <input value={pTags} onChange={(e) => setPTags(e.target.value)} />
-                </label>
-                <label data-tip="امتیاز تخصصی تحریریه از ۰ تا ۱۰ (اختیاری)">
-                  <span>امتیاز از ۱۰</span>
-                  <input dir="ltr" type="number" step="0.1" min="0" max="10" value={pRating} onChange={(e) => setPRating(e.target.value)} />
-                </label>
-              </div>
-              {canPublish && (
-                <label className="lp-check" data-tip="با زدن این تیک مطلب فوراً منتشر می‌شود؛ در غیر این صورت برای بازبینی ذخیره می‌گردد">
-                  <input type="checkbox" checked={pPublish} onChange={(e) => setPPublish(e.target.checked)} />
-                  <span>انتشار فوری روی سایت (ویژهٔ سردبیر و مدیر کل)</span>
-                </label>
-              )}
-              <button type="submit" className="lp-btn-mint" data-tip="ذخیرهٔ این مقاله در دیتابیس مستقل Payload CMS">
-                {pPublish && canPublish ? 'انتشار فوری در بان‌لاگ ✓' : 'ثبت پیش‌نویس برای بازبینی'}
-              </button>
-            </form>
-          )}
-
-          {topMod === 'media' && (
-            <div className="lp-card">
-              {mediaSub === 'image' && (
-                <>
-                  <h2>استودیو تدوین و تنظیم عکس</h2>
-                  <div className="lp-media-strip">
-                    {MEDIA_SLOTS.map((m) => (
+          <div className="lp-side-head">ساختار یکپارچهٔ کنترل‌پنل</div>
+          {SIDEBAR_TREE.map((group) => {
+            const isOpen = openGroups[group.key]
+            return (
+              <div key={group.key} className="lp-acc-group">
+                <button
+                  type="button"
+                  className="lp-acc-head"
+                  onClick={() => setOpenGroups((prev) => ({ ...prev, [group.key]: !prev[group.key] }))}
+                  data-tip={group.tip}
+                >
+                  <span>{group.label}</span>
+                  <span className={`lp-acc-arrow ${isOpen ? 'is-open' : ''}`}>▾</span>
+                </button>
+                {isOpen && (
+                  <div className="lp-acc-list">
+                    {group.items.map((item) => (
                       <button
-                        key={m.id}
+                        key={item.key}
                         type="button"
-                        className={`lp-thumb ${selectedMediaId === m.id ? 'is-active' : ''}`}
-                        onClick={() => setSelectedMediaId(m.id)}
-                        data-tip={`انتخاب برای تدوین: ${m.title} (${m.slot})`}
+                        className={`lp-side-item ${page === item.key ? 'is-active' : ''}`}
+                        onClick={() => setPage(item.key)}
+                        data-tip={item.tip}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={m.src} alt={m.title} />
+                        {item.label}
                       </button>
                     ))}
                   </div>
-                  <div className="lp-canvas-stage" style={{ aspectRatio: imgAspect }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={selectedMedia.src}
-                      alt={selectedMedia.title}
-                      style={{ filter: activeFilterCss, transform: imgFlip ? 'scaleX(-1)' : 'none' }}
-                    />
-                  </div>
-                  <div className="lp-row">
-                    <label data-tip="تنظیم روشنایی تصویر از ۶۰٪ تا ۱۵۰٪">
-                      <span>روشنایی ({imgBright}%)</span>
-                      <input type="range" min={60} max={150} value={imgBright} onChange={(e) => setImgBright(Number(e.target.value))} />
-                    </label>
-                    <label data-tip="تنظیم کنتراست و عمق سیاهی تصویر">
-                      <span>کنتراست ({imgContrast}%)</span>
-                      <input type="range" min={60} max={160} value={imgContrast} onChange={(e) => setImgContrast(Number(e.target.value))} />
-                    </label>
-                    <label data-tip="تنظیم غلظت رنگ‌ها (از سیاه‌وسفید تا سینمایی پررنگ)">
-                      <span>اشباع رنگ ({imgSat}%)</span>
-                      <input type="range" min={0} max={170} value={imgSat} onChange={(e) => setImgSat(Number(e.target.value))} />
-                    </label>
-                  </div>
-                  <div className="lp-toolbar">
-                    <button type="button" onClick={() => setImgAspect('16/9')} data-tip="برش استاندارد ۱۶:۹ برای مقالات و کاروسل">برش ۱۶:۹</button>
-                    <button type="button" onClick={() => setImgAspect('9/16')} data-tip="برش عمودی ۹:۱۶ برای ویدیوهای کوتاه">برش ۹:۱۶</button>
-                    <button type="button" onClick={() => setImgAspect('1/1')} data-tip="برش مربعی ۱:۱ برای اسپات‌لایت">برش ۱:۱</button>
-                    <button type="button" onClick={() => setImgFlip((f) => !f)} data-tip="قرینه‌سازی افقی تصویر">قرینه ↔</button>
-                    <button type="button" onClick={() => { setImgBright(96); setImgContrast(122); setImgSat(88) }} data-tip="اعمال پریست رنگی سینمایی تاریک مطابق هویت بان‌لاگ">پریست سینمایی</button>
-                    <button type="button" onClick={() => { setImgBright(100); setImgContrast(100); setImgSat(100); setImgFlip(false) }} data-tip="بازگردانی تصویر به حالت اولیه">بازنشانی</button>
-                  </div>
-                </>
-              )}
+                )}
+              </div>
+            )
+          })}
+        </aside>
 
-              {mediaSub === 'video' && (
-                <>
-                  <h2>استودیو تدوین و برش ویدیو</h2>
-                  <div className="lp-vid-stage">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={selectedMedia.src} alt="" style={{ filter: activeFilterCss }} />
-                    <div className="lp-vid-caption">{vidCaption}</div>
-                    <span className="lp-vid-time" dir="ltr">00:{String(vidStart).padStart(2, '0')} — 00:{String(vidEnd).padStart(2, '0')} · {vidSpeed}</span>
-                  </div>
-                  <div className="lp-row">
-                    <label data-tip="تعیین ثانیهٔ شروع برش ویدیو (Trim In)">
-                      <span>ثانیهٔ شروع ({vidStart}s)</span>
-                      <input type="range" min={0} max={55} value={vidStart} onChange={(e) => setVidStart(Math.min(Number(e.target.value), vidEnd - 2))} />
-                    </label>
-                    <label data-tip="تعیین ثانیهٔ پایان برش ویدیو (Trim Out)">
-                      <span>ثانیهٔ پایان ({vidEnd}s)</span>
-                      <input type="range" min={5} max={60} value={vidEnd} onChange={(e) => setVidEnd(Math.max(Number(e.target.value), vidStart + 2))} />
-                    </label>
-                  </div>
-                  <div className="lp-row">
-                    <label data-tip="متن زیرنویس یا تیتر پایین ویدیو (Lower Third)">
-                      <span>زیرنویس روی ویدیو</span>
-                      <input value={vidCaption} onChange={(e) => setVidCaption(e.target.value)} />
-                    </label>
-                    <label data-tip="سرعت پخش ویدیو در پلیر سایت">
-                      <span>سرعت پخش</span>
-                      <select value={vidSpeed} onChange={(e) => setVidSpeed(e.target.value)}>
-                        <option>0.5x</option><option>0.75x</option><option>1.0x</option><option>1.25x</option><option>1.5x</option><option>2.0x</option>
-                      </select>
-                    </label>
-                  </div>
-                  <button type="button" className="lp-btn-mint" onClick={() => flash('✓ تنظیمات برش و زیرنویس ویدیو ذخیره شد.')} data-tip="ذخیرهٔ تایم‌لاین برش ویدیو و اعمال روی پیش‌نمایش">
-                    اعمال تدوین ویدیو ✓
-                  </button>
-                </>
-              )}
-
-              {mediaSub === 'slots' && (
-                <>
-                  <h2>مدیریت کادرهای تصویری صفحهٔ اصلی</h2>
-                  <div className="lp-slot-grid">
-                    {MEDIA_SLOTS.map((m) => (
-                      <div key={m.id} className="lp-slot-card" data-tip={`جایگاه نمایش در سایت: ${m.slot}`}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={m.src} alt={m.title} />
-                        <strong>{m.title}</strong>
-                        <small>{m.slot}</small>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
+        <main className="lp-main">
+          {page === 'overview' && (
+            <div className="lp-stack">
+              <div className="lp-kpis">
+                <div className="lp-kpi" data-tip="تعداد کل اخبار و تحلیل‌های ثبت‌شده"><strong>{posts.length}</strong><span>خبر و تحلیل</span></div>
+                <div className="lp-kpi" data-tip="اعضای تحریریه دارای دسترسی ورود"><strong>{writers.length}</strong><span>نویسنده و سردبیر</span></div>
+                <div className="lp-kpi" data-tip="تعداد پیام‌های دریافتی مخاطبان"><strong>{messages.length}</strong><span>پیام جدید</span></div>
+              </div>
+              <div className="lp-card">
+                <div className="lp-kv"><span>شناسهٔ سامانه</span><strong dir="ltr">banlog-editorial</strong></div>
+                <div className="lp-kv"><span>ساختار صفحهٔ اصلی</span><strong>۱۰ بخش کاملاً تفکیک‌شده در منوی سمت راست</strong></div>
+                <div className="lp-kv"><span>استودیو ویدیو</span><strong>تدوینگر ۴ تراک (برش، LUT، زیرنویس، میکسر صدا)</strong></div>
+                <div className="lp-kv"><span>وضعیت</span><span className="lp-badge-green">روشن</span></div>
+              </div>
             </div>
           )}
 
-          {topMod === 'writers' && (
+          {/* ALL 10 SEPARATED HOMEPAGE / HERO SECTIONS IN EXACT TOP-TO-BOTTOM ORDER */}
+          {page === 'home-hero' && (
+            <div className="lp-card">
+              <h2>۰۱ · ورودی ۳بعدی و دروازهٔ جغد (هیرو)</h2>
+              <label data-tip="عنوان اصلی که کنار دروازهٔ سه‌بعدی جغد طلایی نمایش داده می‌شود"><span>تیتر اصلی هیرو</span><input value={home.heroTitle} onChange={(e) => setHome({ ...home, heroTitle: e.target.value })} /></label>
+              <label data-tip="زیرتیتر توضیحی زیر نام بان‌لاگ در صحنهٔ ورودی"><span>زیرتیتر هیرو</span><input value={home.heroSub} onChange={(e) => setHome({ ...home, heroSub: e.target.value })} /></label>
+              <label data-tip="کلمات کلیدی که به‌صورت چرخان و مورب در صحنهٔ ورودی تغییر می‌کنند"><span>کلمات چرخان هیرو</span><input value={home.heroWords} onChange={(e) => setHome({ ...home, heroWords: e.target.value })} /></label>
+              <label data-tip="متن عمودی مینیمال در لبهٔ مقابل صحنهٔ ۳بعدی"><span>نوشتهٔ عمودی کنار صفحه</span><input value={home.heroCredit} onChange={(e) => setHome({ ...home, heroCredit: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ تنظیمات ورودی ۳بعدی ذخیره شد.')} data-tip="ذخیرهٔ تنظیمات بخش ورودی ۳بعدی">ذخیرهٔ بخش ۰۱ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-about' && (
+            <div className="lp-card">
+              <h2>۰۲ · بخش دربارهٔ بان‌لاگ و ۵ کپسول ویدیویی</h2>
+              <label data-tip="جملهٔ اول خوش‌آمدگویی بالای بخش درباره"><span>تیتر معرفی</span><input value={home.aboutLead} onChange={(e) => setHome({ ...home, aboutLead: e.target.value })} /></label>
+              <label data-tip="متن اصلی بخش درباره (با ۵ کپسول ویدیویی درون‌متنی)"><span>متن اصلی درباره</span><textarea rows={4} value={home.aboutBody} onChange={(e) => setHome({ ...home, aboutBody: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ بخش درباره ذخیره شد.')} data-tip="ذخیرهٔ تغییرات بخش درباره">ذخیرهٔ بخش ۰۲ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-showreel' && (
+            <div className="lp-card">
+              <h2>۰۳ · فصل «در تحریریه» و پلیر شوریل</h2>
+              <label data-tip="تیتر بزرگ فصل دوم روی انیمیشن برش مورب مشکی به روشن"><span>تیتر فصل</span><input value={home.chapterTitle} onChange={(e) => setHome({ ...home, chapterTitle: e.target.value })} /></label>
+              <label data-tip="توضیح زیر تیتر فصل در تحریریه"><span>زیرتیتر</span><input value={home.chapterSub} onChange={(e) => setHome({ ...home, chapterSub: e.target.value })} /></label>
+              <button type="button" className="lp-btn-ghost" onClick={() => setPage('studio-video')} data-tip="باز کردن تدوینگر حرفه‌ای ویدیو برای ویرایش شوریل اصلی">تدوین ویدیوی شوریل در استودیو ↗</button>
+            </div>
+          )}
+
+          {page === 'home-work' && (
+            <div className="lp-card">
+              <h2>۰۴ · کاروسل مشکی گزارش‌های ویژه</h2>
+              <label data-tip="عنوان اسلاید اول کاروسل مشکی"><span>اسلاید ۱</span><input value={home.work1} onChange={(e) => setHome({ ...home, work1: e.target.value })} /></label>
+              <label data-tip="عنوان اسلاید دوم کاروسل مشکی"><span>اسلاید ۲</span><input value={home.work2} onChange={(e) => setHome({ ...home, work2: e.target.value })} /></label>
+              <label data-tip="عنوان اسلاید سوم کاروسل مشکی"><span>اسلاید ۳</span><input value={home.work3} onChange={(e) => setHome({ ...home, work3: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ کاروسل گزارش‌های ویژه ذخیره شد.')} data-tip="ذخیرهٔ عناوین کاروسل">ذخیرهٔ بخش ۰۴ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-shorts' && (
+            <div className="lp-card">
+              <h2>۰۵ · ویدیوهای کوتاه (۹:۱۶)</h2>
+              <label data-tip="عنوان ستون کناری بخش ویدیوهای کوتاه"><span>تیتر بخش</span><input value={home.shortsTitle} onChange={(e) => setHome({ ...home, shortsTitle: e.target.value })} /></label>
+              <label data-tip="توضیح بخش خلاصهٔ سریع اخبار، تریلرهای گیم و گزارش‌های سینما"><span>توضیح بخش</span><input value={home.shortsSub} onChange={(e) => setHome({ ...home, shortsSub: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ بخش ویدیوهای کوتاه ذخیره شد.')} data-tip="ذخیرهٔ بخش ویدیوهای کوتاه">ذخیرهٔ بخش ۰۵ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-offclock' && (
+            <div className="lp-card">
+              <h2>۰۶ · کاور «خارج از تحریریه»</h2>
+              <label data-tip="تیتر بزرگ با افکت معکوس رنگ (mix-blend-mode: difference)"><span>تیتر کاور</span><input value={home.offclockTitle} onChange={(e) => setHome({ ...home, offclockTitle: e.target.value })} /></label>
+              <label data-tip="توضیح زیر تیتر خارج از تحریریه"><span>زیرتیتر</span><input value={home.offclockSub} onChange={(e) => setHome({ ...home, offclockSub: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ کاور خارج از تحریریه ذخیره شد.')} data-tip="ذخیرهٔ کاور بخش ۰۶">ذخیرهٔ بخش ۰۶ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-spotlights' && (
+            <div className="lp-card">
+              <h2>۰۷ · ۳ پروندهٔ ویژه (اسپات‌لایت تمام‌صفحه)</h2>
+              <label data-tip="اسپات‌لایت ۱ با تم زیتونی/مرجانی (گیمینگ)"><span>اسپات‌لایت ۱ (گیمینگ)</span><input value={home.spot1} onChange={(e) => setHome({ ...home, spot1: e.target.value })} /></label>
+              <label data-tip="اسپات‌لایت ۲ با تم بنفش/طلایی (سینما و نور)"><span>اسپات‌لایت ۲ (سینما و نور)</span><input value={home.spot2} onChange={(e) => setHome({ ...home, spot2: e.target.value })} /></label>
+              <label data-tip="اسپات‌لایت ۳ با تم زمردی (راهنمای انتخاب گجت)"><span>اسپات‌لایت ۳ (راهنمای گجت)</span><input value={home.spot3} onChange={(e) => setHome({ ...home, spot3: e.target.value })} /></label>
+              <label data-tip="متن دکمهٔ هدایت به بررسی ویدیویی و خرید در فروشگاه دیجیتال‌بان"><span>متن دکمهٔ دیجیتال‌بان</span><input value={home.spot3StoreLabel} onChange={(e) => setHome({ ...home, spot3StoreLabel: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ ۳ پروندهٔ ویژه ذخیره شد.')} data-tip="ذخیرهٔ پرونده‌های ویژه">ذخیرهٔ بخش ۰۷ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-trust' && (
+            <div className="lp-card">
+              <h2>۰۸ · بخش اعتماد و برندها</h2>
+              <label data-tip="کلمهٔ مرکزی که به ذرات پیکسلی آبی و زمردی پودر می‌شود"><span>کلمهٔ مرکزی</span><input value={home.trustWord} onChange={(e) => setHome({ ...home, trustWord: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ بخش اعتماد ذخیره شد.')} data-tip="ذخیرهٔ بخش اعتماد">ذخیرهٔ بخش ۰۸ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-footer' && (
+            <div className="lp-card">
+              <h2>۰۹ · فرم تماس و فوتر کهکشانی ماتریکسی</h2>
+              <label data-tip="تیتر بزرگ بالای فرم تماس"><span>تیتر تماس</span><input value={home.contactHeading} onChange={(e) => setHome({ ...home, contactHeading: e.target.value })} /></label>
+              <label data-tip="کنترل تعداد و سرعت عبور شهاب‌سنگ‌ها در آسمان کهکشانی فوتر"><span>نرخ عبور شهاب‌سنگ‌ها ({home.meteorRate} از ۵)</span><input type="range" min={1} max={5} value={home.meteorRate} onChange={(e) => setHome({ ...home, meteorRate: Number(e.target.value) })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ تنظیمات تماس و فوتر کهکشانی ذخیره شد.')} data-tip="ذخیرهٔ تنظیمات فوتر">ذخیرهٔ بخش ۰۹ ✓</button>
+            </div>
+          )}
+
+          {page === 'home-dock' && (
+            <div className="lp-card">
+              <h2>۱۰ · نوار ناوبری پایین صفحه (داک)</h2>
+              <label data-tip="متن لینک فروشگاه دیجیتال‌بان درون منوی کشویی پایین صفحه"><span>متن لینک فروشگاه در داک</span><input value={home.dockStoreLabel} onChange={(e) => setHome({ ...home, dockStoreLabel: e.target.value })} /></label>
+              <button type="button" className="lp-btn-mint" onClick={() => flash('✓ تنظیمات داک ناوبری ذخیره شد.')} data-tip="ذخیرهٔ تنظیمات داک">ذخیرهٔ بخش ۱۰ ✓</button>
+            </div>
+          )}
+
+          {/* EDITORIAL NEWSROOM */}
+          {page === 'ed-write' && (
+            <form onSubmit={handleCreatePost} className="lp-card">
+              <h2>نوشتن خبر یا تحلیل جدید (سبک زومیت)</h2>
+              <label data-tip="تیتر اصلی خبر یا مقالهٔ تحلیلی"><span>عنوان مطلب</span><input required value={pTitle} onChange={(e) => setPTitle(e.target.value)} placeholder="مثلاً: تحلیل معماری تراشه‌های ۲۰۲۶" /></label>
+              <div className="lp-row">
+                <label data-tip="دسته‌بندی مطلب در بان‌لاگ"><span>دسته‌بندی</span><select value={pZone} onChange={(e) => setPZone(e.target.value)}>{Object.entries(ZONE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <label data-tip="امتیاز تخصصی تحریریه از ۰ تا ۱۰"><span>امتیاز از ۱۰</span><input dir="ltr" type="number" step="0.1" min="0" max="10" value={pRating} onChange={(e) => setPRating(e.target.value)} /></label>
+              </div>
+              <label data-tip="لید ۱ تا ۲ خطی زیر تیتر"><span>خلاصهٔ کوتاه</span><textarea rows={2} value={pExcerpt} onChange={(e) => setPExcerpt(e.target.value)} /></label>
+              <div className="lp-toolbar">
+                <button type="button" onClick={() => insertFormat('**', '**')} data-tip="پررنگ کردن (Bold)">B</button>
+                <button type="button" onClick={() => insertFormat('*', '*')} data-tip="مورب کردن (Italic)">I</button>
+                <button type="button" onClick={() => insertFormat('\n## ', '\n')} data-tip="درج تیتر میانی H2">H2</button>
+                <button type="button" onClick={() => insertFormat('\n> «', '»\n')} data-tip="درج باکس نقل‌قول">«نقل‌قول»</button>
+                <button type="button" onClick={() => insertFormat('\n- ', '\n')} data-tip="درج لیست نقطه‌ای">• لیست</button>
+                <span className="lp-wc" data-tip="شمارندهٔ زندهٔ کلمه و زمان مطالعه">{wordCount} کلمه · {estMinutes} دقیقه</span>
+              </div>
+              <textarea ref={bodyRef} rows={5} value={pBody} onChange={(e) => setPBody(e.target.value)} placeholder="متن کامل خبر یا تحلیل…" data-tip="بدنهٔ اصلی مقاله" />
+              <div className="lp-row">
+                <label data-tip="نام محصول مرتبط در دیجیتال‌بان جهت نمایش کارت بررسی ویدیویی"><span>نام محصول در دیجیتال‌بان</span><input value={pStoreName} onChange={(e) => setPStoreName(e.target.value)} placeholder="اختیاری" /></label>
+                <label data-tip="لینک مستقیم صفحهٔ بررسی ویدیویی و خرید در digitalban.ir"><span>لینک digitalban.ir</span><input dir="ltr" value={pStoreUrl} onChange={(e) => setPStoreUrl(e.target.value)} placeholder="https://digitalban.ir/..." /></label>
+              </div>
+              {canPublish && (
+                <label className="lp-check" data-tip="انتشار فوری روی سایت (ویژهٔ سردبیر و مدیر کل)"><input type="checkbox" checked={pPublish} onChange={(e) => setPPublish(e.target.checked)} /><span>انتشار فوری روی سایت</span></label>
+              )}
+              <button type="submit" className="lp-btn-mint" data-tip="ثبت مطلب در دیتابیس مستقل Payload CMS">{pPublish && canPublish ? 'انتشار فوری ✓' : 'ثبت پیش‌نویس'}</button>
+            </form>
+          )}
+
+          {page === 'ed-list' && (
+            <div className="lp-card">
+              <h2>فهرست همهٔ مطالب تحریریه ({posts.length})</h2>
+              {posts.map((p) => (
+                <div key={String(p.id)} className="lp-kv">
+                  <div><strong>{p.title}</strong><small style={{ display: 'block', opacity: 0.6 }}>{ZONE_LABELS[p.zone] || p.zone}</small></div>
+                  <span className="lp-badge-green">{p._status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {page === 'ed-messages' && (
+            <div className="lp-card">
+              <h2>پیام‌های دریافتی از مخاطبان ({messages.length})</h2>
+              {messages.map((m) => (
+                <div key={String(m.id)} className="lp-kv">
+                  <div><strong>{m.name}</strong><p style={{ fontSize: 12, opacity: 0.72, marginTop: 4 }}>{m.message}</p></div>
+                  <small dir="ltr">{m.email}</small>
+                </div>
+              ))}
+              {messages.length === 0 && <div style={{ fontSize: 13, opacity: 0.6 }}>هنوز پیامی ثبت نشده است.</div>}
+            </div>
+          )}
+
+          {/* PRO 4-TRACK VIDEO EDITOR NLE STUDIO */}
+          {page === 'studio-video' && <VideoEditorStudio onApplyToSite={handleVideoExport} />}
+
+          {page === 'studio-photo' && (
+            <div className="lp-card">
+              <h2>ویرایشگر عکس</h2>
+              <div className="lp-media-strip">
+                {MEDIA_SLOTS.map((m) => (
+                  <button key={m.id} type="button" className={`lp-thumb ${photoId === m.id ? 'is-active' : ''}`} onClick={() => setPhotoId(m.id)} data-tip={`انتخاب ${m.title}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.src} alt={m.title} />
+                  </button>
+                ))}
+              </div>
+              <div className="lp-canvas-stage">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={selectedPhoto.src} alt={selectedPhoto.title} style={{ filter: activeFilterCss, transform: photoFlip ? 'scaleX(-1)' : 'none' }} />
+              </div>
+              <div className="lp-row">
+                <label data-tip="تنظیم نور تصویر"><span>روشنایی ({photoBright}%)</span><input type="range" min={60} max={150} value={photoBright} onChange={(e) => setPhotoBright(Number(e.target.value))} /></label>
+                <label data-tip="تنظیم کنتراست تصویر"><span>کنتراست ({photoContrast}%)</span><input type="range" min={60} max={160} value={photoContrast} onChange={(e) => setPhotoContrast(Number(e.target.value))} /></label>
+                <label data-tip="تنظیم اشباع رنگ"><span>اشباع ({photoSat}%)</span><input type="range" min={0} max={170} value={photoSat} onChange={(e) => setPhotoSat(Number(e.target.value))} /></label>
+              </div>
+              <div className="lp-toolbar">
+                <button type="button" onClick={() => setPhotoFlip((f) => !f)} data-tip="قرینه‌سازی افقی">قرینه ↔</button>
+                <button type="button" onClick={() => { setPhotoBright(95); setPhotoContrast(122); setPhotoSat(88) }} data-tip="اعمال پریست سینمایی تاریک">پریست سینمایی</button>
+                <button type="button" onClick={() => { setPhotoBright(100); setPhotoContrast(100); setPhotoSat(100); setPhotoFlip(false) }} data-tip="بازنشانی تنظیمات">بازنشانی</button>
+              </div>
+            </div>
+          )}
+
+          {page === 'studio-slots' && (
+            <div className="lp-card">
+              <h2>کادرهای رسانهٔ صفحهٔ اصلی</h2>
+              <div className="lp-slot-grid">
+                {MEDIA_SLOTS.map((m) => (
+                  <div key={m.id} className="lp-slot-card" data-tip={`جایگاه: ${m.slot}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.src} alt={m.title} />
+                    <strong>{m.title}</strong>
+                    <small>{m.slot}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {page === 'team-writers' && (
             <div className="lp-stack">
               <form onSubmit={handleCreateWriter} className="lp-card">
-                <h2>افزودن نویسنده و ساخت کاربری اختصاصی</h2>
+                <h2>افزودن نویسنده و ساخت حساب کاربری</h2>
                 <div className="lp-row">
-                  <label data-tip="نام کامل نویسنده که بالای مقالات منتشرشده درج می‌شود">
-                    <span>نام و نام خانوادگی</span>
-                    <input required value={wName} onChange={(e) => setWName(e.target.value)} placeholder="مثلاً: آرش کاظمی" />
-                  </label>
-                  <label data-tip="نام کاربری یکتای انگلیسی برای شناسایی نویسنده در تیم">
-                    <span>نام کاربری</span>
-                    <input dir="ltr" value={wUsername} onChange={(e) => setWUsername(e.target.value)} placeholder="arash-tech" />
-                  </label>
+                  <label data-tip="نام نمایشی نویسنده بالای مقالات"><span>نام و نام خانوادگی</span><input required value={wName} onChange={(e) => setWName(e.target.value)} /></label>
+                  <label data-tip="نام کاربری یکتا در تیم تحریریه"><span>نام کاربری</span><input dir="ltr" value={wUsername} onChange={(e) => setWUsername(e.target.value)} /></label>
                 </div>
                 <div className="lp-row">
-                  <label data-tip="ایمیل ورود نویسنده به کنترل‌پنل مستقل بان‌لاگ">
-                    <span>ایمیل ورود</span>
-                    <input type="email" dir="ltr" required value={wEmail} onChange={(e) => setWEmail(e.target.value)} placeholder="arash@banlog.ir" />
-                  </label>
-                  <label data-tip="رمز عبور اولیه (حداقل ۸ کاراکتر)">
-                    <span>رمز عبور</span>
-                    <input type="password" dir="ltr" required minLength={8} value={wPassword} onChange={(e) => setWPassword(e.target.value)} placeholder="••••••••" />
-                  </label>
+                  <label data-tip="ایمیل ورود نویسنده"><span>ایمیل ورود</span><input type="email" dir="ltr" required value={wEmail} onChange={(e) => setWEmail(e.target.value)} /></label>
+                  <label data-tip="رمز عبور اولیه (حداقل ۸ کاراکتر)"><span>رمز عبور</span><input type="password" dir="ltr" required minLength={8} value={wPassword} onChange={(e) => setWPassword(e.target.value)} /></label>
                 </div>
-                <div className="lp-row">
-                  <label data-tip="نویسنده: ثبت پیش‌نویس | سردبیر: بازبینی و انتشار | مدیر کل: ساخت نویسنده و کنترل کامل">
-                    <span>سطح دسترسی</span>
-                    <select value={wRole} onChange={(e) => setWRole(e.target.value as 'writer' | 'editor' | 'admin')}>
-                      <option value="writer">نویسنده (ثبت پیش‌نویس)</option>
-                      <option value="editor">سردبیر / ویراستار (انتشار)</option>
-                      <option value="admin">مدیر کل (دسترسی کامل)</option>
-                    </select>
-                  </label>
-                  <label data-tip="حوزهٔ تخصصی قلم‌زنی این نویسنده در تحریریه">
-                    <span>حوزهٔ تخصصی</span>
-                    <select value={wSpec} onChange={(e) => setWSpec(e.target.value)}>
-                      {Object.entries(SPECIALTY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                    </select>
-                  </label>
-                </div>
-                <button type="submit" className="lp-btn-mint" disabled={!isAdmin} data-tip={isAdmin ? 'ساخت فوری حساب کاربری برای نویسندهٔ جدید' : 'فقط مدیر کل مجاز به ساخت حساب نویسنده است'}>
-                  ساخت حساب نویسنده +
-                </button>
+                <label data-tip="تعیین نقش و سطح دسترسی نویسنده">
+                  <span>نقش</span>
+                  <select value={wRole} onChange={(e) => setWRole(e.target.value as 'writer' | 'editor' | 'admin')}>
+                    <option value="writer">نویسنده (ثبت پیش‌نویس)</option>
+                    <option value="editor">سردبیر / ویراستار (انتشار)</option>
+                    <option value="admin">مدیر کل (دسترسی کامل)</option>
+                  </select>
+                </label>
+                <button type="submit" className="lp-btn-mint" disabled={!isAdmin} data-tip={isAdmin ? 'ساخت فوری حساب کاربری نویسنده' : 'فقط مدیر کل مجاز است'}>ساخت کاربری نویسنده +</button>
               </form>
-
               <div className="lp-card">
-                <h2>لیست نویسندگان ({writers.length})</h2>
+                <h2>اعضای تحریریه ({writers.length})</h2>
                 {writers.map((u) => (
                   <div key={String(u.id)} className="lp-kv">
-                    <div>
-                      <strong>{u.name || u.email} {u.username ? `(@${u.username})` : ''}</strong>
-                      <small style={{ display: 'block', opacity: 0.6 }}>{u.email} · {u.roles?.map((r) => ROLE_LABELS[r] || r).join('، ')}</small>
-                    </div>
+                    <div><strong>{u.name || u.email} {u.username ? `(@${u.username})` : ''}</strong><small style={{ display: 'block', opacity: 0.6 }}>{u.email} · {u.roles?.map((r) => ROLE_LABELS[r] || r).join('، ')}</small></div>
                     {isAdmin && u.id !== me.id && (
-                      <button type="button" className="lp-btn-ghost" onClick={() => toggleWriterActive(u)} data-tip={u.active === false ? 'فعال‌سازی مجدد ورود نویسنده' : 'مسدودسازی ورود بدون پاک کردن مقالات'}>
+                      <button type="button" className="lp-btn-ghost" onClick={() => toggleWriterActive(u)} data-tip="تغییر وضعیت فعال/مسدود حساب">
                         {u.active === false ? 'مسدود (فعال کن)' : 'فعال ✓'}
                       </button>
                     )}
@@ -898,71 +778,64 @@ export function EditorialPanel() {
             </div>
           )}
 
-          {topMod === 'settings' && (
+          {page === 'team-store' && (
             <div className="lp-card">
-              <h2>پیام‌های دریافتی از مخاطبان ({messages.length})</h2>
-              {messages.map((m) => (
-                <div key={String(m.id)} className="lp-kv">
-                  <div>
-                    <strong>{m.name}</strong>
-                    <p style={{ fontSize: 12, opacity: 0.72, marginTop: 4 }}>{m.message}</p>
-                  </div>
-                  <small dir="ltr">{m.email}</small>
-                </div>
-              ))}
-              {messages.length === 0 && <div style={{ fontSize: 13, opacity: 0.6 }}>هنوز پیامی ثبت نشده است.</div>}
+              <h2>اتصال به فروشگاه دیجیتال‌بان</h2>
+              <p style={{ fontSize: 13, opacity: 0.72, lineHeight: 1.8 }}>
+                دیتابیس و حساب‌های کاربری بان‌لاگ ۱۰۰٪ جدا از فروشگاه دیجیتال‌بان است. در مقالات و راهنماهای خرید، لینک مستقیم به صفحهٔ بررسی ویدیویی و خرید کالا در <strong dir="ltr">digitalban.ir</strong> قرار می‌گیرد.
+              </p>
+              <Link href="/admin/globals/site-settings" className="lp-btn-mint" style={{ textAlign: 'center', textDecoration: 'none' }} data-tip="ویرایش آدرس فروشگاه و شبکه‌های اجتماعی در تنظیمات سراسری CMS">
+                باز کردن تنظیمات سراسری CMS ↗
+              </Link>
             </div>
           )}
         </main>
 
-        {/* LEFT LIVE SPLIT PREVIEW PANE (SYNCED INSTANTLY WITH EVERY EDIT!) */}
-        {livePreview && (
-          <aside className="lp-preview" data-tip="پیش‌نمایش زندهٔ سایت؛ هر تغییری در بخش‌ها یا عکس‌ها بدهید همین لحظه اینجا می‌بینید">
-            <div className="lp-preview-bar">
-              <span>پیش‌نمایش زندهٔ سایت بان‌لاگ</span>
-              <span className="lp-badge-green">همگام</span>
-            </div>
+        {/* LIVE SPLIT PREVIEW PANE */}
+        {livePreview && page !== 'studio-video' && (
+          <aside className="lp-preview" data-tip="پیش‌نمایش زندهٔ سایت — هر تغییری در هر یک از ۱۰ بخش بدهید بلافاصله اینجا دیده می‌شود">
+            <div className="lp-preview-bar"><span>پیش‌نمایش زندهٔ بان‌لاگ</span><span className="lp-badge-green">همگام</span></div>
             <div className="lp-preview-frame">
+              <div className="lp-pv-dark" style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                <small>۰۱ · ورودی ۳بعدی · {home.heroCredit}</small>
+                <strong style={{ fontSize: 16, display: 'block' }}>{home.heroTitle}</strong>
+                <span style={{ fontSize: 11, opacity: 0.7 }}>{home.heroSub} — {home.heroWords}</span>
+              </div>
               <div className="lp-pv-hero">
-                <small>دربارهٔ بان‌لاگ</small>
-                <h3>{draft.aboutLead}</h3>
-                <p>{draft.aboutBody}</p>
+                <small>۰۲ · درباره</small>
+                <h3>{home.aboutLead}</h3>
+                <p>{home.aboutBody}</p>
               </div>
               <div className="lp-pv-dark">
-                <small>{draft.chapterTitle}</small>
+                <small>۰۳–۰۴ · {home.chapterTitle}</small>
                 <div className="lp-pv-card">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={selectedMedia.src} alt="" style={{ filter: activeFilterCss, transform: imgFlip ? 'scaleX(-1)' : 'none' }} />
+                  <img src={selectedPhoto.src} alt="" style={{ filter: activeFilterCss, transform: photoFlip ? 'scaleX(-1)' : 'none' }} />
                   <div>
-                    <strong>{pTitle || draft.workSlide1Title}</strong>
-                    <span>{pExcerpt || draft.chapterSub}</span>
+                    <strong>{pTitle || home.work1}</strong>
+                    <span>{liveVideoOverlay || home.chapterSub}</span>
                   </div>
                 </div>
               </div>
               <div className="lp-pv-spot">
-                <small>پرونده‌های ویژه</small>
+                <small>۰۷ · پرونده‌های ویژه</small>
                 <div className="lp-pv-pills">
-                  <span>{draft.spot1Title}</span>
-                  <span className="is-gold">{draft.spot2Title}</span>
-                  <span className="is-mint">{draft.spot3Title}</span>
+                  <span>{home.spot1}</span>
+                  <span className="is-gold">{home.spot2}</span>
+                  <span className="is-mint">{home.spot3}</span>
                 </div>
-                <div className="lp-pv-store">{draft.spot3StoreLabel}</div>
+                <div className="lp-pv-store">{home.spot3StoreLabel}</div>
               </div>
               <div className="lp-pv-foot">
-                <strong>{draft.contactHeading}</strong>
-                <span>کهکشان ماتریکسی · نرخ شهاب‌سنگ: {draft.meteorRate}/5</span>
+                <strong>{home.contactHeading}</strong>
+                <span>۰۹ · کهکشان ماتریکسی · شهاب‌سنگ: {home.meteorRate}/5</span>
               </div>
             </div>
           </aside>
         )}
       </div>
 
-      {/* STRICT VIEWPORT-AWARE FLOATING PERSIAN TOOLTIP */}
-      {tip && (
-        <div className="lp-float-tip" style={{ left: tip.x, top: tip.y }}>
-          {tip.text}
-        </div>
-      )}
+      {tip && <div className="lp-float-tip" style={{ left: tip.x, top: tip.y }}>{tip.text}</div>}
     </div>
   )
 }
