@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { EditorialPost, SiteConfig, ZoneId } from '../lib/zones'
 import { AboutSection } from './suho/AboutSection'
 import { ChapterCover } from './suho/ChapterCover'
+import { CinematicScrollEngine } from './suho/CinematicScrollEngine'
 import { ContactAsciiFooter } from './suho/ContactAsciiFooter'
 import { FullscreenPlayer, type PlayerItem } from './suho/FullscreenPlayer'
 import { SelectedWorkTrack } from './suho/SelectedWorkTrack'
@@ -39,6 +40,7 @@ export function EditorialUniverse({
 
   return (
     <main className="universes">
+      <CinematicScrollEngine />
       <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
 
       <ChapterCover

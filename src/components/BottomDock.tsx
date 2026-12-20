@@ -83,38 +83,38 @@ export function BottomDock({
           </div>
         </aside>
 
-        {/* Razor-Sharp 3-Element Rectangular Suho Bar */}
+        {/* Razor-Sharp 3-Element Rectangular Suho Bar (swapped & framed for Persian RTL) */}
         <nav className="sdock" aria-label="ناوبری بان‌لاگ">
-          {/* Element 1: Minimal Twin-Eye Owl Mark (mirrors Suho's iconic dual-eye SVG) */}
+          {/* Right cell (RTL start): Minimal 2-Line Hamburger `=` Icon */}
           <button
             type="button"
-            className="sdock__icon-btn"
-            onClick={() => navigateToSection('#top', { wipe: true })}
-            aria-label="بازگشت به خانه"
-          >
-            <svg viewBox="0 0 40 20" width="26" height="14" aria-hidden>
-              <path
-                d="M2 5 C8 5 14 9 17 15 C11 16 5 12 2 5 Z M38 5 C32 5 26 9 23 15 C29 16 35 12 38 5 Z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-
-          {/* Element 2: Single Centered Tracked Section Label */}
-          <span className="sdock__label" aria-live="polite">
-            {active.label}
-          </span>
-
-          {/* Element 3: Minimal 2-Line Hamburger `=` Icon */}
-          <button
-            type="button"
-            className={`sdock__icon-btn sdock__burger ${drawerOpen ? 'sdock__burger--open' : ''}`}
+            className={`sdock__icon-btn sdock__cell-start sdock__burger ${drawerOpen ? 'sdock__burger--open' : ''}`}
             onClick={toggleDrawer}
             aria-expanded={drawerOpen}
             aria-label={drawerOpen ? 'بستن فهرست' : 'باز کردن فهرست'}
           >
             <span />
             <span />
+          </button>
+
+          {/* Center cell: Single Centered Tracked Section Label */}
+          <span className="sdock__label" aria-live="polite">
+            {active.label}
+          </span>
+
+          {/* Left cell (RTL end): Minimal Twin-Eye Owl Mark */}
+          <button
+            type="button"
+            className="sdock__icon-btn sdock__cell-end"
+            onClick={() => navigateToSection('#top', { wipe: true })}
+            aria-label="بازگشت به خانه"
+          >
+            <svg viewBox="0 0 40 20" width="24" height="12" aria-hidden>
+              <path
+                d="M2 5 C8 5 14 9 17 15 C11 16 5 12 2 5 Z M38 5 C32 5 26 9 23 15 C29 16 35 12 38 5 Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
         </nav>
       </div>

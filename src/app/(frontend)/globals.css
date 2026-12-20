@@ -238,14 +238,22 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .sdock__icon-btn {
+  width: 56px;
   height: 100%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   color: inherit;
   cursor: pointer;
   transition: background 0.22s ease;
+}
+.sdock__cell-start {
+  border-inline-end: 1px solid var(--sd-border);
+}
+.sdock__cell-end {
+  border-inline-start: 1px solid var(--sd-border);
 }
 .sdock__icon-btn:hover {
   background: var(--sd-hover);
