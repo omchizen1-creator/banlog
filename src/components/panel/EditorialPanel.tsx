@@ -24,6 +24,8 @@ interface EditorialPost {
   excerpt?: string
   rating?: number
   updatedAt?: string
+  content?: { root?: { children?: { children?: { text?: string }[] }[] } }
+  storeLinks?: { productName?: string; storeUrl?: string }[]
 }
 
 interface InboxMessage {
@@ -233,7 +235,8 @@ export function EditorialPanel() {
   const [photoSat, setPhotoSat] = useState(104)
   const [photoFlip, setPhotoFlip] = useState(false)
 
-  // Article Writer
+  // Article Writer (Create + Edit existing)
+  const [editingPostId, setEditingPostId] = useState<string | number | null>(null)
   const [pTitle, setPTitle] = useState('')
   const [pZone, setPZone] = useState('owl-tower')
   const [pExcerpt, setPExcerpt] = useState('')
@@ -411,42 +414,85 @@ export function EditorialPanel() {
     setPBody(pBody.slice(0, start) + before + selected + after + pBody.slice(end))
   }
 
+  const startEditPost = (post: EditorialPost) => {
+    const plainBody = (post.content?.root?.children || [])
+      .map((node) => (node.children || []).map((c) => c.text || '').join(''))
+      .filter(Boolean)
+      .join('\n\n')
+    setEditingPostId(post.id)
+    setPTitle(post.title || '')
+    setPZone(post.zone || 'owl-tower')
+    setPExcerpt(post.excerpt || '')
+    setPBody(plainBody)
+    setPRating(post.rating ? String(post.rating) : '9.0')
+    setPStoreName(post.storeLinks?.[0]?.productName || '')
+    setPStoreUrl(post.storeLinks?.[0]?.storeUrl || '')
+    setPPublish(post._status === 'published')
+    setNav('articles')
+    setArticleTab('write')
+    flash(`مطلب «${post.title}» برای ویرایش باز شد.`)
+  }
+
+  const cancelEditPost = () => {
+    setEditingPostId(null)
+    setPTitle('')
+    setPExcerpt('')
+    setPBody('')
+    setPStoreName('')
+    setPStoreUrl('')
+    setPPublish(false)
+  }
+
+  const handleDeletePost = async (post: EditorialPost) => {
+    if (!window.confirm(`مطلب «${post.title}» حذف بشه؟`)) return
+    const res = await fetch(`/api/posts/${post.id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    })
+    if (res.ok) {
+      if (editingPostId === post.id) cancelEditPost()
+      flash('مطلب حذف شد 🗑')
+      await loadData()
+    } else {
+      flash('حذف مطلب انجام نشد.')
+    }
+  }
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!pTitle.trim() || !pExcerpt.trim()) return
-    const slug = `${pTitle.trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').slice(0, 42)}-${Date.now().toString(36)}`
     const paragraphs = (pBody.trim() || pExcerpt.trim()).split(/\n+/).map((line) => ({
       type: 'paragraph',
       version: 1,
       children: [{ type: 'text', text: line, version: 1 }],
     }))
-    const res = await fetch('/api/posts', {
-      method: 'POST',
+    const payload = {
+      title: pTitle.trim(),
+      zone: pZone,
+      format: 'deep-analysis',
+      excerpt: pExcerpt.trim(),
+      rating: Number(pRating) || undefined,
+      workflow: pPublish ? 'published' : 'draft',
+      _status: pPublish ? 'published' : 'draft',
+      content: { root: { type: 'root', version: 1, direction: 'rtl', format: '', indent: 0, children: paragraphs } },
+      storeLinks:
+        pStoreName.trim() && pStoreUrl.trim()
+          ? [{ productName: pStoreName.trim(), storeUrl: pStoreUrl.trim(), ctaLabel: 'بررسی ویدیویی و خرید در دیجیتال‌بان ↗' }]
+          : [],
+    }
+
+    const isEditing = editingPostId !== null
+    const url = isEditing ? `/api/posts/${editingPostId}` : '/api/posts'
+    const slug = `${pTitle.trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').slice(0, 42)}-${Date.now().toString(36)}`
+    const res = await fetch(url, {
+      method: isEditing ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({
-        title: pTitle.trim(),
-        slug,
-        zone: pZone,
-        format: 'deep-analysis',
-        excerpt: pExcerpt.trim(),
-        rating: Number(pRating) || undefined,
-        workflow: pPublish ? 'published' : 'draft',
-        _status: pPublish ? 'published' : 'draft',
-        author: me?.id,
-        content: { root: { type: 'root', version: 1, direction: 'rtl', format: '', indent: 0, children: paragraphs } },
-        ...(pStoreName.trim() && pStoreUrl.trim()
-          ? { storeLinks: [{ productName: pStoreName.trim(), storeUrl: pStoreUrl.trim(), ctaLabel: 'بررسی ویدیویی و خرید در دیجیتال‌بان ↗' }] }
-          : {}),
-      }),
+      body: JSON.stringify(isEditing ? payload : { ...payload, slug, author: me?.id }),
     })
     if (res.ok) {
-      setPTitle('')
-      setPExcerpt('')
-      setPBody('')
-      setPStoreName('')
-      setPStoreUrl('')
-      flash(pPublish ? 'مطلب با موفقیت منتشر شد.' : 'مطلب به عنوان پیش‌نویس ذخیره شد.')
+      cancelEditPost()
+      flash(isEditing ? 'تغییرات مطلب ذخیره شد ✓' : pPublish ? 'مطلب با موفقیت منتشر شد ✓' : 'مطلب به عنوان پیش‌نویس ذخیره شد ✓')
       await loadData()
     } else {
       flash('ذخیره مطلب انجام نشد؛ دوباره امتحان کن.')
@@ -1045,6 +1091,12 @@ export function EditorialPanel() {
 
               {articleTab === 'write' && (
                 <form className="db-card" onSubmit={handleCreatePost}>
+                  {editingPostId !== null && (
+                    <div className="db-form-foot" style={{ padding: '8px 12px', borderRadius: 9, background: 'rgba(79,143,247,0.12)', border: '1px solid rgba(79,143,247,0.35)' }}>
+                      <span style={{ fontSize: 12.5, color: '#93c5fd', fontWeight: 700 }}>✏️ در حال ویرایش مطلب موجود</span>
+                      <button type="button" className="db-btn-sm" onClick={cancelEditPost}>انصراف از ویرایش</button>
+                    </div>
+                  )}
                   <label data-tip="تیتر اصلی خبر یا مقاله"><span>تیتر مطلب</span><input required value={pTitle} onChange={(e) => setPTitle(e.target.value)} placeholder="مثلاً: تحلیل نسل جدید نمایشگرهای Tandem OLED..." /></label>
                   <div className="db-grid-2">
                     <label data-tip="دسته‌بندی مطلب"><span>دسته‌بندی</span>
@@ -1069,7 +1121,9 @@ export function EditorialPanel() {
                   </div>
                   <div className="db-form-foot">
                     <label className="db-check"><input type="checkbox" checked={pPublish} onChange={(e) => setPPublish(e.target.checked)} /><span>همین الان منتشر بشه</span></label>
-                    <button type="submit" className="db-btn-blue">{pPublish ? 'انتشار مطلب ✓' : 'ذخیره پیش‌نویس'}</button>
+                    <button type="submit" className="db-btn-blue">
+                      {editingPostId !== null ? 'ذخیره ویرایش مطلب ✓' : pPublish ? 'انتشار مطلب ✓' : 'ذخیره پیش‌نویس'}
+                    </button>
                   </div>
                 </form>
               )}
@@ -1079,7 +1133,11 @@ export function EditorialPanel() {
                   {posts.length === 0 ? <p className="db-empty">هنوز مطلبی ثبت نشده.</p> : posts.map((p) => (
                     <div key={String(p.id)} className="db-row-item">
                       <div><strong>{p.title}</strong><small>{ZONE_LABELS[p.zone] || p.zone}</small></div>
-                      <span className="db-tag-green">{p._status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span>
+                      <div className="db-head-acts">
+                        <span className="db-tag-green">{p._status === 'published' ? 'منتشرشده' : 'پیش‌نویس'}</span>
+                        <button type="button" className="db-btn-sm" onClick={() => startEditPost(p)} data-tip="باز کردن و ویرایش متن، تیتر و لینک این مطلب">✏️ ویرایش</button>
+                        <button type="button" className="db-btn-sm" onClick={() => handleDeletePost(p)} data-tip="حذف این مطلب">🗑</button>
+                      </div>
                     </div>
                   ))}
                 </div>
