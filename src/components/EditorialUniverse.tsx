@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import type { EditorialPost, SiteConfig, ZoneId } from '../lib/zones'
-import { useScrollStore } from '../scroll/store'
 import { AboutSection } from './suho/AboutSection'
-import { ChapterCover } from './suho/ChapterCover'
 import { ContactAsciiFooter } from './suho/ContactAsciiFooter'
 import { FullscreenPlayer, type PlayerItem } from './suho/FullscreenPlayer'
+import { OffClockCover } from './suho/OffClockCover'
+import { OnClockCover } from './suho/OnClockCover'
 import { SelectedWorkTrack } from './suho/SelectedWorkTrack'
 import { ShortFormTable } from './suho/ShortFormTable'
+import { ShowreelSection } from './suho/ShowreelSection'
 import { SpotlightFilms } from './suho/SpotlightFilms'
 import { TrustSection } from './suho/TrustSection'
 
@@ -20,15 +21,17 @@ export type HomeEditorialBundle = {
   spotlights: EditorialPost[]
 }
 
-function sceneState(idx: number, active: number) {
-  if (idx === active) return 'is-active'
-  return idx < active ? 'is-past' : 'is-next'
-}
-
 /**
- * Zero-Scrollbar Full-Viewport Worlds (Scenes 1–7):
- * Each world occupies exactly 100dvh (`position: fixed; inset: 0; overflow: hidden`)
- * and enters/exits with its own unique, non-repetitive cinematic transition.
+ * Exact 1:1 Post-Door Sequence copied from `https://suho.studio/` (24 saved screenshots):
+ * 1. `#about-runway`: Grainy cream prose + 5 video pills -> tilts counterclockwise (-5.2°) over #000
+ * 2. `#on-clock`: Dark cover flooded by diagonal cream wipe inverting text white -> dark charcoal
+ * 3. `#showreel`: Bold 3-line headline + sharp 16:9 Showreel frame
+ * 4. `#work`: Pure #000 pinned horizontal scrub rail + 1px timeline scrubber (END OF REEL)
+ * 5. `#shorts-runway`: 3 staggered 9:16 cards -> exits in 3D rotateY(-22°) perspective over #000
+ * 6. `#off-clock`: Giant headline overlapping dark square portal window
+ * 7. `#personal-edits`: 3 radial spotlights + grainy cream flash washes + coral/gold/silver dock tints
+ * 8. `#clients`: "برندها و مخاطبانی که به اعتماد بان‌لاگ تکیه دارند." + dual marquee + pixel dissolve
+ * 9. `#contact`: Hairline underline form + full-bleed multi-color animated ASCII landscape footer
  */
 export function EditorialUniverse({
   bundle,
@@ -37,56 +40,33 @@ export function EditorialUniverse({
   zoneCounts: Record<ZoneId, number>
 }) {
   const [activePlayer, setActivePlayer] = useState<PlayerItem | null>(null)
-  const activeScene = useScrollStore((s) => s.activeScene)
 
   return (
-    <main className="stage-worlds">
-      {/* Scene 1: Circular Portal Iris Expansion */}
-      <div className={`stage-scene stage-fx-iris ${sceneState(1, activeScene)}`}>
-        <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
-      </div>
+    <main className="universes">
+      <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
 
-      {/* Scene 2: Split-Aperture Horizontal Shutter */}
-      <div className={`stage-scene stage-fx-shutter ${sceneState(2, activeScene)}`}>
-        <ChapterCover
-          id="work-cover"
-          title="در تحریریه."
-          subtitle="گزیده‌ای از گزارش‌های بلند، ویدیوهای تحلیلی و بررسی‌های تخصصی بان‌لاگ."
-          sectionLabel="برگزیده‌ها"
-        />
-      </div>
+      <OnClockCover />
 
-      {/* Scene 3: Widescreen 2.39:1 Cinema Letterbox Open */}
-      <div className={`stage-scene stage-fx-letterbox ${sceneState(3, activeScene)}`}>
-        <SelectedWorkTrack
-          works={bundle.videoFeatures.length ? bundle.videoFeatures : bundle.hotNews}
-          onPlay={setActivePlayer}
-        />
-      </div>
+      <ShowreelSection onPlay={setActivePlayer} />
 
-      {/* Scene 4: 3D Perspective Flip + Unfurling 9:16 Reels */}
-      <div className={`stage-scene stage-fx-flip ${sceneState(4, activeScene)}`}>
-        <ShortFormTable reels={bundle.shortReels} onPlay={setActivePlayer} />
-      </div>
+      <SelectedWorkTrack
+        works={bundle.videoFeatures.length ? bundle.videoFeatures : bundle.hotNews}
+        onPlay={setActivePlayer}
+      />
 
-      {/* Scene 5: Diagonal Cinema Curtain Sweep */}
-      <div className={`stage-scene stage-fx-diagonal ${sceneState(5, activeScene)}`}>
-        <SpotlightFilms
-          spotlights={bundle.spotlights.slice(0, 1)}
-          settings={bundle.settings}
-          onPlay={setActivePlayer}
-        />
-      </div>
+      <ShortFormTable reels={bundle.shortReels} onPlay={setActivePlayer} />
 
-      {/* Scene 6: Cinema Camera Rack-Focus Zoom (Blur -> Sharp) */}
-      <div className={`stage-scene stage-fx-rackfocus ${sceneState(6, activeScene)}`}>
-        <TrustSection />
-      </div>
+      <OffClockCover />
 
-      {/* Scene 7: Rising Void Portal + Hairline Contact & Multi-Color ASCII Footer */}
-      <div className={`stage-scene stage-fx-void ${sceneState(7, activeScene)}`}>
-        <ContactAsciiFooter settings={bundle.settings} />
-      </div>
+      <SpotlightFilms
+        spotlights={bundle.spotlights}
+        settings={bundle.settings}
+        onPlay={setActivePlayer}
+      />
+
+      <TrustSection />
+
+      <ContactAsciiFooter settings={bundle.settings} />
 
       <FullscreenPlayer item={activePlayer} onClose={() => setActivePlayer(null)} />
     </main>
