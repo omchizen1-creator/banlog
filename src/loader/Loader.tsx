@@ -96,27 +96,33 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string) {
  */
 export function Loader() {
   const { progress, active, total } = useProgress()
-  const [holdLoader] = useState(
-    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('loader'),
-  )
-  const [skipInstant] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).has('p') &&
-      !new URLSearchParams(window.location.search).has('loader'),
-  )
-  const [phase, setPhase] = useState<'loading' | 'opening' | 'done'>(() => (skipInstant ? 'done' : 'loading'))
-  const [display, setDisplay] = useState(() => (holdLoader ? 64 : 0))
-  const shown = useRef(holdLoader ? 64 : 0)
+  const [holdLoader, setHoldLoader] = useState(false)
+  const [skipInstant, setSkipInstant] = useState(false)
+  const [phase, setPhase] = useState<'loading' | 'opening' | 'done'>('loading')
+  const [display, setDisplay] = useState(0)
+  const shown = useRef(0)
   const mountedAt = useRef(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     mountedAt.current = Date.now()
-    if (skipInstant) {
+    const qs = new URLSearchParams(window.location.search)
+    const hold = qs.has('loader')
+    const skip = qs.has('p') && !hold
+    if (hold) {
+      shown.current = 64
+      queueMicrotask(() => {
+        setHoldLoader(true)
+        setDisplay(64)
+      })
+    } else if (skip) {
       useScrollStore.getState().setReady(true)
+      queueMicrotask(() => {
+        setSkipInstant(true)
+        setPhase('done')
+      })
     }
-  }, [skipInstant])
+  }, [])
 
   // Real WebGL fragment-shader vortex
   useEffect(() => {
