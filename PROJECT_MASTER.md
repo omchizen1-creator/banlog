@@ -32,8 +32,8 @@
 | # | Section | Branch | Status | Summary / Notes |
 |---|---|---|---|---|
 | 01 | Foundation, Payload 3 + Next.js Scaffold & Baseline Fixes | `section-01-foundation` | ✅ Done (Merged) | Scaffolded Payload 3.97 + Next 16.4.6 + React 19.2.9 + R3F/Drei/Postprocessing/GSAP/Lenis, fixed `Loader.tsx`, `optimize.mjs`, `Posts.ts`, ESLint 9 flat config & React 19 lint rules. `typecheck`, `lint`, `build` 100% green. |
-| 02 | Independent Payload CMS 3, RBAC, Editorial Schema & Seed | `section-02-cms-rbac` | 🔄 In Progress | Separate `/admin`, RBAC, 4 zones, video/reel fields, store links, `SiteSettings`, Persian seed data |
-| 03 | 100% Free 3D Asset Pipeline & Scene Calibration | `section-03-assets` | ⏳ Pending | Harden & run Poly Haven + Sketchfab/HF pipeline, auto-credits, graceful `<Safe>` fallbacks |
+| 02 | Independent Payload CMS 3, RBAC, Editorial Schema & Seed | `section-02-cms-rbac` | ✅ Done (Merged) | Expanded `Posts` (4 zones, video/reel formats, ratings, tags, Digitalban store links), added `ContactMessages`, `SiteSettings` global, `src/lib/cms.ts`, `src/scripts/seed.ts` (12 Persian posts), and Vitest RBAC tests (3/3 pass). `typecheck`, `lint`, `build` green. |
+| 03 | 100% Free 3D Asset Pipeline & Scene Calibration | `section-03-assets` | 🔄 In Progress | Harden & run Poly Haven + Sketchfab/HF pipeline, auto-credits, graceful `<Safe>` fallbacks |
 | 04 | Owl Portal Loader & Trembling First-Person 3D Gate Hero | `section-04-hero-3d` | ⏳ Pending | Luminous portal vortex loader + nervous handheld first-person walk to castle gate → gate open → entry |
 | 05 | Universe-Shift Scroll Transitions & Adaptive Glass Dock | `section-05-scroll-dock` | ⏳ Pending | 3D perspective light/dark transitions, floating adaptive dock, upward menu & shader-wipe nav |
 | 06 | Video-Centric Editorial I: Owl Tower News & Horizontal Carousel | `section-06-editorial-news` | ⏳ Pending | Narrative bio with inline video pills, Owl Tower hot news, pinned horizontal scroll-scrubbed showcase |
