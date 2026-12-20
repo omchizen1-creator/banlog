@@ -296,7 +296,7 @@ export function ContactAsciiFooter({ settings }: { settings: SiteConfig }) {
           <span className="s-contact__eyebrow">تحریریهٔ بان‌لاگ همیشه باز است</span>
           <h2>بیایید گزارش بعدی را بسازیم.</h2>
           <p className="s-contact__lead">
-            پیشنهاد خبر، همکاری ویدیویی، یا ارسال گجت برای بررسی تخصصی در بان‌لاگ و دیجیتال‌بان.
+            پیشنهاد خبر، ارسال تحلیل و نقد، یا همکاری تحریریه‌ای با تیم بان‌لاگ (ویدیوهای بررسی کالا در فروشگاه دیجیتال‌بان منتشر می‌شوند).
           </p>
 
           <form className="s-form" onSubmit={onSubmit}>

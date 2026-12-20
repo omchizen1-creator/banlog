@@ -287,7 +287,7 @@ export const FALLBACK_POSTS: EditorialPost[] = [
     accentColor: '#38bdf8',
     tags: ['بررسی گجت', 'هدفون', 'ANC'],
     publishedAt: '2026-12-11T11:00:00.000Z',
-    authorName: 'آزمایشگاه گجت بان‌لاگ',
+    authorName: 'تحریریهٔ تحلیل فناوری بان‌لاگ',
     storeProduct: {
       enabled: true,
       productName: 'مشاهده و خرید هدفون‌های پرچمدار در دیجیتال‌بان',
@@ -308,7 +308,7 @@ export const FALLBACK_POSTS: EditorialPost[] = [
     accentColor: '#2dffb0',
     tags: ['ساعت هوشمند', 'بررسی گجت', 'پوشیدنی'],
     publishedAt: '2026-12-10T10:00:00.000Z',
-    authorName: 'آزمایشگاه گجت بان‌لاگ',
+    authorName: 'تحریریهٔ تحلیل فناوری بان‌لاگ',
     storeProduct: {
       enabled: true,
       productName: 'ساعت‌های هوشمند در فروشگاه دیجیتال‌بان',
