@@ -8,20 +8,20 @@ import type { SiteConfig, ZoneId } from '../lib/zones'
 export type DockZoneCounts = Record<ZoneId, number>
 
 const NAV_ITEMS = [
-  { num: '01', label: 'خانه — دروازهٔ جغد', target: '#top' },
-  { num: '02', label: 'دربارهٔ بان‌لاگ', target: '#about-runway' },
-  { num: '03', label: 'در تحریریه و شوریل', target: '#on-clock' },
-  { num: '04', label: 'ریلزهای کوتاه ۹:۱۶', target: '#shorts-runway' },
-  { num: '05', label: 'نقد گیم، سینما و گجت', target: '#personal-edits' },
-  { num: '06', label: 'اعتماد و تماس', target: '#clients' },
+  { id: 'about', label: 'درباره', target: '#about' },
+  { id: 'work', label: 'برگزیده‌ها', target: '#work-cover' },
+  { id: 'shorts', label: 'ریلز', target: '#shorts' },
+  { id: 'personal-edits', label: 'نقد و گیم', target: '#off-clock-cover' },
+  { id: 'clients', label: 'اعتماد', target: '#clients' },
 ] as const
 
 /**
- * Exact 1:1 Suho Razor-Sharp Rectangular Bottom Dock (`docs/suho-reference/03_hero_000.png`):
- * - Sharp rectangular bar (border-radius: 0, ~460px x 52px, 1px hairline border)
- * - Strictly 3 elements: Owl twin-eye SVG mark, centered section label, 2-line `=` menu button
- * - Adapts seamlessly across `dark`, `light`, `accent`, and `hidden` (at 100% ASCII footer)
- * - Minimal rectangular upward hairline drawer
+ * Exact 1:1 Suho Unified Expanding Rectangular Dock (`docs/suho-reference/18_open_menu_drawer.png`):
+ * - Single seamless sharp-bordered frosted box (`~456px` wide, `border-radius: 0`)
+ * - Expands UPWARD as one unified container (NOT a separate detached box!)
+ * - Clean vertical stack of large links (no hairline dividers between links) + small "تماس با تحریریه"
+ * - Swapped & cleanly framed 56px icon cells at the bottom rail (`=` start, Owl mark end)
+ * - Auto-hides cleanly during `#about` tilted-card Universe Shift exit and at 100% ASCII footer
  */
 export function BottomDock({
   settings,
@@ -51,72 +51,79 @@ export function BottomDock({
         <div className="sdock-backdrop" onClick={() => setDrawerOpen(false)} aria-hidden />
       )}
 
-      <div className={`sdock-shell sdock-shell--${theme}`}>
-        {/* Minimal Rectangular Upward Hairline Drawer */}
-        <aside
-          className={`sdock-drawer ${drawerOpen ? 'sdock-drawer--open' : ''}`}
-          aria-hidden={!drawerOpen}
-          aria-label="فهرست بان‌لاگ"
-        >
-          <div className="sdock-drawer__list">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.num}
-                type="button"
-                className="sdock-drawer__row"
-                onClick={() => navigateToSection(item.target, { wipe: true })}
-              >
-                <span className="sdock-drawer__num">{item.num}</span>
-                <span className="sdock-drawer__label">{item.label}</span>
-                <span className="sdock-drawer__arrow">↖</span>
-              </button>
-            ))}
+      <div className={`sdock-shell sdock-shell--${theme} ${drawerOpen ? 'sdock-shell--open' : ''}`}>
+        {/* Single Unified Suho Navigation Box (expands upward seamlessly from the bottom rail) */}
+        <div className="sdock-unified" data-lenis-prevent>
+          <div className="sdock-panel" aria-hidden={!drawerOpen}>
+            <div className="sdock-panel__inner">
+              <div className="sdock-panel__links">
+                {NAV_ITEMS.map((item) => {
+                  const isCurrent = active.id === item.id || active.label === item.label
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`sdock-panel__link ${isCurrent ? 'is-current' : ''}`}
+                      onClick={() => navigateToSection(item.target, { wipe: true })}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="sdock-panel__sub">
+                <button
+                  type="button"
+                  className="sdock-panel__contact"
+                  onClick={() => navigateToSection('#contact', { wipe: true })}
+                >
+                  تماس با تحریریه
+                </button>
+                <div className="sdock-panel__ext">
+                  <a href={settings.storeUrl} target="_blank" rel="noreferrer">
+                    {settings.storeName} ↗
+                  </a>
+                  <Link href="/admin" onClick={() => setDrawerOpen(false)}>
+                    پنل تحریریه
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="sdock-drawer__foot">
-            <a href={settings.storeUrl} target="_blank" rel="noreferrer">
-              {settings.storeName} ↗
-            </a>
-            <Link href="/admin" onClick={() => setDrawerOpen(false)}>
-              پنل مستقل تحریریه
-            </Link>
-          </div>
-        </aside>
+          {/* Bottom Rail: Swapped & cleanly framed 3-element bar */}
+          <nav className="sdock" aria-label="ناوبری بان‌لاگ">
+            <button
+              type="button"
+              className={`sdock__icon-btn sdock__cell-start sdock__burger ${drawerOpen ? 'sdock__burger--open' : ''}`}
+              onClick={toggleDrawer}
+              aria-expanded={drawerOpen}
+              aria-label={drawerOpen ? 'بستن فهرست' : 'باز کردن فهرست'}
+            >
+              <span />
+              <span />
+            </button>
 
-        {/* Razor-Sharp 3-Element Rectangular Suho Bar (swapped & framed for Persian RTL) */}
-        <nav className="sdock" aria-label="ناوبری بان‌لاگ">
-          {/* Right cell (RTL start): Minimal 2-Line Hamburger `=` Icon */}
-          <button
-            type="button"
-            className={`sdock__icon-btn sdock__cell-start sdock__burger ${drawerOpen ? 'sdock__burger--open' : ''}`}
-            onClick={toggleDrawer}
-            aria-expanded={drawerOpen}
-            aria-label={drawerOpen ? 'بستن فهرست' : 'باز کردن فهرست'}
-          >
-            <span />
-            <span />
-          </button>
+            <span className="sdock__label" aria-live="polite">
+              {active.label}
+            </span>
 
-          {/* Center cell: Single Centered Tracked Section Label */}
-          <span className="sdock__label" aria-live="polite">
-            {active.label}
-          </span>
-
-          {/* Left cell (RTL end): Minimal Twin-Eye Owl Mark */}
-          <button
-            type="button"
-            className="sdock__icon-btn sdock__cell-end"
-            onClick={() => navigateToSection('#top', { wipe: true })}
-            aria-label="بازگشت به خانه"
-          >
-            <svg viewBox="0 0 40 20" width="24" height="12" aria-hidden>
-              <path
-                d="M2 5 C8 5 14 9 17 15 C11 16 5 12 2 5 Z M38 5 C32 5 26 9 23 15 C29 16 35 12 38 5 Z"
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-        </nav>
+            <button
+              type="button"
+              className="sdock__icon-btn sdock__cell-end"
+              onClick={() => navigateToSection('#top', { wipe: true })}
+              aria-label="بازگشت به خانه"
+            >
+              <svg viewBox="0 0 40 20" width="24" height="12" aria-hidden>
+                <path
+                  d="M2 5 C8 5 14 9 17 15 C11 16 5 12 2 5 Z M38 5 C32 5 26 9 23 15 C29 16 35 12 38 5 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </nav>
+        </div>
       </div>
     </>
   )

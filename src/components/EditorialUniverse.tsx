@@ -6,7 +6,6 @@ import { AboutSection } from './suho/AboutSection'
 import { ContactAsciiFooter } from './suho/ContactAsciiFooter'
 import { FullscreenPlayer, type PlayerItem } from './suho/FullscreenPlayer'
 import { OffClockCover } from './suho/OffClockCover'
-import { OnClockCover } from './suho/OnClockCover'
 import { SelectedWorkTrack } from './suho/SelectedWorkTrack'
 import { ShortFormTable } from './suho/ShortFormTable'
 import { ShowreelSection } from './suho/ShowreelSection'
@@ -22,16 +21,15 @@ export type HomeEditorialBundle = {
 }
 
 /**
- * Exact 1:1 Post-Door Sequence copied from `https://suho.studio/` (24 saved screenshots):
- * 1. `#about-runway`: Grainy cream prose + 5 video pills -> tilts counterclockwise (-5.2°) over #000
- * 2. `#on-clock`: Dark cover flooded by diagonal cream wipe inverting text white -> dark charcoal
- * 3. `#showreel`: Bold 3-line headline + sharp 16:9 Showreel frame
- * 4. `#work`: Pure #000 pinned horizontal scrub rail + 1px timeline scrubber (END OF REEL)
- * 5. `#shorts-runway`: 3 staggered 9:16 cards -> exits in 3D rotateY(-22°) perspective over #000
- * 6. `#off-clock`: Giant headline overlapping dark square portal window
- * 7. `#personal-edits`: 3 radial spotlights + grainy cream flash washes + coral/gold/silver dock tints
- * 8. `#clients`: "برندها و مخاطبانی که به اعتماد بان‌لاگ تکیه دارند." + dual marquee + pixel dissolve
- * 9. `#contact`: Hairline underline form + full-bleed multi-color animated ASCII landscape footer
+ * Exact 1:1 Post-Door Sequence of `https://suho.studio/` (mapped to BANLOG Persian RTL):
+ *  1. `#about` — Textured cream prose + 5 inline video pills → tilted-card Universe Shift shrink into black
+ *  2. `#work-cover` — Grainy light-grey "در تحریریه." + word-by-word scrubbed intro + 16:9 Showreel Player
+ *  3. `#work` — Hard cut to pure `#000` GSAP pinned horizontal scroll showcase + 1px timeline scrubber
+ *  4. `#shorts` — Asymmetric Light Table (side title stack + 3 staggered-Y 9:16 cards with opposing parallax)
+ *  5. `#off-clock-cover` — Grainy grey "خارج از تحریریه" overlapping dark square with `mix-blend-mode: difference`
+ *  6. `#personal-edits` — Pinned 320vh crossfading full-viewport Spotlight Films (olive/coral → purple/gold → teal/dark)
+ *  7. `#clients` — Giant "اعتماد" + dual vertical marquees + DOF blurred metrics + horizontal particle burst
+ *  8. `#contact` — Hairline contact form wired to Payload CMS + Full-Bleed Multi-Color ASCII Landscape Footer (dock hides)
  */
 export function EditorialUniverse({
   bundle,
@@ -44,8 +42,6 @@ export function EditorialUniverse({
   return (
     <main className="universes">
       <AboutSection hotNews={bundle.hotNews} onPlay={setActivePlayer} />
-
-      <OnClockCover />
 
       <ShowreelSection onPlay={setActivePlayer} />
 

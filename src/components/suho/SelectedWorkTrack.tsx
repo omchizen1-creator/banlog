@@ -11,13 +11,14 @@ const COVERS = [
   '/assets/editorial/oled.webp',
   '/assets/editorial/gaming.webp',
   '/assets/sanctuary/interior.webp',
+  '/assets/sanctuary/exterior.webp',
 ]
 
 /**
- * Exact 1:1 Suho `#work` Pinned Horizontal Scrub Rail (`06_work_horizontal_040.png` -> `07_work_horizontal_050.png`):
- * Pure #000000 black, GSAP ScrollTrigger pinned horizontal track (`scrub`),
- * top title + italic `i` info button, sharp-edged 16:9 frame peeking next card from the edge,
- * 1px hairline timeline scrubber (`0:00 —|— 0:41`, turns `END OF REEL`), bottom `↓ ادامهٔ اسکرول`.
+ * Exact 1:1 Suho Section 05 (`06_work_horizontal_040`, `07_work_horizontal_050`, `08_shorts_transition_060`):
+ * Pure `#000000` black, GSAP ScrollTrigger pinned horizontal scroll track (`pin: true, scrub: 0.85`),
+ * top title + italic `i` info button, sharp-edged 16:9 cinema frames with next card peeking at edge,
+ * 1px hairline timeline scrubber (`0:32 —|— 0:41` / `END OF REEL`), and `↓ ادامهٔ اسکرول` → `↓ ویدیوهای کوتاه`.
  */
 export function SelectedWorkTrack({
   works,
@@ -50,9 +51,9 @@ export function SelectedWorkTrack({
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${Math.max(1400, getDist() * 1.35)}`,
+          end: () => `+=${Math.max(1800, getDist() * 1.4)}`,
           pin: true,
-          scrub: 0.75,
+          scrub: 0.85,
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => setProgress(self.progress),
@@ -69,10 +70,8 @@ export function SelectedWorkTrack({
   }, [items.length])
 
   const activeIdx = Math.min(items.length - 1, Math.round(progress * Math.max(0, items.length - 1)))
-  const current = items[activeIdx] ?? items[0]
-  const totalSec = 41
-  const curSec = Math.round(progress * totalSec)
-  const fmt = (s: number) => `0:${String(s).padStart(2, '0')}`
+  const current = items[activeIdx]
+  const curSec = Math.round(progress * 41)
   const isEnd = progress > 0.94
 
   return (
@@ -117,7 +116,7 @@ export function SelectedWorkTrack({
                       title: item.title,
                       subtitle: item.excerpt,
                       coverUrl: cover,
-                      duration: item.videoDuration ?? '0:41',
+                      duration: item.videoDuration ?? '08:42',
                       videoUrl: item.videoUrl,
                       slug: item.slug,
                     })
@@ -139,7 +138,7 @@ export function SelectedWorkTrack({
           <div className="s-work__bar-tick" style={{ left: `${Math.max(4, progress * 100)}%` }} />
         </div>
         <div className="s-work__times" dir="ltr">
-          <span>{isEnd ? 'END OF REEL' : fmt(curSec)}</span>
+          <span>{isEnd ? 'END OF REEL' : `0:${String(curSec).padStart(2, '0')}`}</span>
           <span>{current?.videoDuration ?? '0:41'}</span>
         </div>
         <div className="s-work__cue">

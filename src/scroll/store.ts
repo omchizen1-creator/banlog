@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type Lenis from 'lenis'
 
-export type DockTheme = 'dark' | 'light' | 'coral' | 'gold' | 'silver' | 'hidden'
+export type DockTheme = 'dark' | 'light' | 'accent-coral' | 'accent-gold' | 'hidden'
 
 export type ActiveSection = {
   id: string
@@ -19,9 +19,9 @@ function readOverride(): number | null {
 }
 
 type ScrollState = {
-  /** 0 → 1 progress across the 3D Owl Sanctuary hero runway */
+  /** 0 → 1 across the 3D Owl Sanctuary hero runway */
   progress: number
-  /** 0 → 1 shift progress exiting Scene 0 into #about (pauses WebGL past 0.95) */
+  /** 0 → 1 Universe Shift handoff out of the 3D hero (auto-pauses WebGL past 0.95) */
   shiftProgress: number
   override: number | null
   ready: boolean
@@ -77,16 +77,16 @@ export const useScrollStore = create<ScrollState>((set, get) => ({
     if (get().dockTheme !== dockTheme) set({ dockTheme })
   },
   setActiveSection: (activeSection) => {
-    if (get().activeSection.id !== activeSection.id || get().activeSection.label !== activeSection.label) {
-      set({ activeSection })
-    }
+    if (get().activeSection.id !== activeSection.id) set({ activeSection })
   },
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
 
   goTo: (p) => {
     const hero = document.getElementById('hero-runway')
-    const max = hero ? Math.max(1, hero.offsetHeight - window.innerHeight) : 1
+    const max = hero
+      ? Math.max(1, hero.offsetHeight - window.innerHeight)
+      : Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
     const y = Math.max(0, Math.min(1, p)) * max
     const l = get().lenis
     if (l) l.scrollTo(y, { duration: 2.2, easing: (t) => 1 - Math.pow(1 - t, 4) })
@@ -100,8 +100,8 @@ export const useScrollStore = create<ScrollState>((set, get) => ({
     wipeTimer1 = setTimeout(() => {
       onMidpoint?.()
       set({ wipePhase: 'out' })
-      wipeTimer2 = setTimeout(() => set({ wipePhase: 'idle' }), 560)
-    }, 460)
+      wipeTimer2 = setTimeout(() => set({ wipePhase: 'idle' }), 540)
+    }, 420)
   },
 
   navigateToSection: (selector, opts = { wipe: true }) => {

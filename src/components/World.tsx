@@ -28,7 +28,7 @@ export function World({
 
   return (
     <SmoothScroll>
-      {/* Fixed 3D Owl Sanctuary WebGL Stage (auto-pauses past Universe Shift) */}
+      {/* Fixed 3D Owl Sanctuary WebGL layer — fades cleanly on Door Exit Universe Shift */}
       <div id="sanctuary-canvas-wrap" className="canvas-wrap">
         <Experience />
       </div>
@@ -36,7 +36,7 @@ export function World({
       <Hud news={hudNews} />
       <Loader />
 
-      {/* Hero 3D Scroll Runway (hidden scrollbar via CSS + Lenis smooth scroll) */}
+      {/* 3D Owl Sanctuary Scroll Runway (continuous Lenis scroll, ZERO visible browser scrollbar) */}
       <section
         id="hero-runway"
         className="hero-runway"
@@ -45,12 +45,13 @@ export function World({
         aria-label="تجربهٔ سه‌بعدی دروازهٔ جغد"
       />
 
-      {/* Exact 1:1 Suho Post-Door Experience */}
+      {/* Exact 1:1 Post-Door Suho Sections */}
       <EditorialUniverse bundle={bundle} zoneCounts={zoneCounts} />
 
-      {/* Swapped & Framed 3-Element Rectangular Adaptive Bottom Dock */}
+      {/* Unified Upward-Expanding Suho Rectangular Bottom Dock */}
       <BottomDock settings={bundle.settings} zoneCounts={zoneCounts} />
 
+      {/* 7-Column Staggered Vertical Refraction Wipe */}
       <PageWipe />
     </SmoothScroll>
   )

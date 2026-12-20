@@ -1,46 +1,50 @@
 # SUHO.STUDIO — 1:1 Forensic Reference Blueprint for BANLOG
 
-> **Permanent Visual & Motion Bible.** All 24 reference screenshots from `https://suho.studio/` (1440×900 desktop, `scrollHeight ≈ 27,451px`) are saved permanently in [`docs/suho-reference/`](./suho-reference/) (14 initial captures + 10 post-door transition captures). Every frontend section of **BANLOG (بان‌لاگ)** must match this exact architectural minimalism, spacing, typography discipline, hidden native scrollbar + Lenis inertia, and 3D Universe-Shift animation choreography — ZERO generic rounded SaaS cards, ZERO cluttered chips/badges.
+> **Permanent Visual & Motion Bible.** All 14 reference screenshots from `https://suho.studio/` (1440×900 desktop, `scrollHeight ≈ 27,451px`) are saved permanently in [`docs/suho-reference/`](./suho-reference/). Every frontend section of **BANLOG (بان‌لاگ)** must match this exact architectural minimalism, spacing, typography discipline, and animation choreography — ZERO generic rounded SaaS cards, ZERO cluttered chips/badges.
 
 ---
 
 ## 1. Global Design DNA (Observed from Live Screenshots)
 - **Aesthetic Rule:** Ultra-minimal, razor-sharp architectural framing, generous negative space, high-contrast alternation between **pure black (`#000000` / `#020408`)**, **warm cream (`#f5f4f0`)**, and **fine-grain light grey (`#e0e0e0` + subtle noise texture)**.
-- **Zero-Clutter Discipline:** No random pill badges, no gradient button overload, no heavy glass boxes over the 3D hero, **no visible native browser scrollbar** (`scrollbar-width: none`), **no side progress dots**.
-- **Smooth Scroll:** `Lenis` inertia scroll (`lerp: 0.08`) + GSAP `ScrollTrigger` pinned runways and continuous 3D Universe-Shift scrubbing.
+- **Zero-Clutter Discipline:** No random pill badges, no gradient button overload, no heavy glass boxes over the 3D hero.
+- **Smooth Scroll:** `Lenis` inertia scroll + GSAP `ScrollTrigger` pinned runways.
 - **Bottom Dock (`navigationFrame`) — EXACT SPEC:**
-  - **Shape:** Sharp rectangular bar (`border-radius: 0–2px`, width `~460px`, height `52px`, `1px` hairline border).
-  - **Contents (ONLY 3 cleanly framed cells, swapped per user request):**
-    1. Right/start cell: minimal 2-line hamburger `=` button (opens upward minimal drawer)
-    2. Center cell: single tracked section label (`خانه` · `درباره` · `برگزیده‌ها` · `ریلز` · `نقد و گیم` · `اعتماد` · `تماس`)
-    3. Left/end cell: minimal twin-eye Owl SVG mark (`24px`)
+  - **Shape:** Sharp rectangular bar (`border-radius: 0–2px`, width `~450px`, height `52px`, `1px` hairline border).
+  - **Contents (ONLY 3 elements):**
+    1. Minimal twin-eye / Owl SVG mark (`24px`)
+    2. Single centered tracked section label (`خانه` · `درباره` · `برگزیده‌ها` · `ریلز` · `نقدها` · `اعتماد` · `تماس`)
+    3. Minimal 2-line hamburger `=` button (opens upward minimal drawer)
   - **Dynamic States:**
-    - `dark` translucent + white text (`HOME`, `"در تحریریه."` pre-wipe, `WORK` reel, `CONTACT`)
-    - `light` frosted cream/grey + dark ink (`ABOUT`, `"در تحریریه."` post-wipe, `SHOWREEL`, `SHORTS`, `OFF THE CLOCK`, `CLIENTS`)
-    - `coral` / `gold` / `silver` accent tints on the 3 Spotlight Cards (`#personal-edits`)
-    - `hidden` during `#about` & `#shorts` 3D tilt-out transitions and at 100% ASCII art footer.
+    - Dark translucent + white text (`HOME`, `WORK` reel, `CONTACT`)
+    - Frosted light grey/white + dark ink (`ABOUT`, `WORK` cover, `SHORTS`, `CLIENTS`)
+    - Dark + accent tint (amber/coral) on Spotlight Cards (`PERSONAL EDITS`)
+    - **Hidden** at 100% ASCII art footer.
 
 ---
 
-## 2. Exact Post-Door Choreography (24 Forensic Screenshots, 0% → 100%)
+## 2. Exact 9-Section Choreography (0% → 100%)
 
-| # | Suho Section | Ref Screenshots | Scroll Height & BG | Exact Visuals & Animations | 1:1 BANLOG Persian Component |
+| # | Suho Section | Ref Screenshot | Scroll Height & BG | Exact Visuals & Animations | 1:1 BANLOG Persian Mapping |
 |---|---|---|---|---|---|
-| **01** | **Portal Vortex Loader** | `01_loader_000.png`, `02_loader_031.png` | Fullscreen `#020408` | WebGL spiral vortex shader + bottom-left tabular `000%` counter. | [`Loader.tsx`](../src/loader/Loader.tsx) |
-| **02** | **3D Portal Hero** | `03_hero_000.png` | `hero-runway` (`460vh`), `#020408` | 3D depth-displaced Owl Sanctuary + hinged golden door + side-aligned boxless title + `↓ اسکرول`. | [`World.tsx`](../src/components/World.tsx), [`PhotorealStage.tsx`](../src/experience/sanctuary/PhotorealStage.tsx) |
-| **03** | **About Prose + Tilt-Out (`#about-runway`)** | `03b_door_to_about_rise.png`, `04_about_020.png`, `04b_about_tilt_out_card.png` | Grainy cream `#f5f4f0` over `#000` | Rises from door outro, reveals 5 sequential inline video pills (1st large), then detaches into rounded counterclockwise-tilted (`-5.2°`) card over `#000` while dock hides. | [`AboutSection.tsx`](../src/components/suho/AboutSection.tsx) |
-| **04** | **On the Clock Diagonal Wipe (`#on-clock`)** | `05a_on_clock_dark_diag_wipe.png`, `05_work_cover_030.png` | `#06070c` → grainy cream | Dual-layer `"در تحریریه."` cover flooded from bottom-left by diagonal grainy cream polygon wipe inverting white headline → dark charcoal (dock `dark` → `light`). | [`OnClockCover.tsx`](../src/components/suho/OnClockCover.tsx) |
-| **05** | **Showreel Hero (`#showreel`)** | `05b_showreel_section.png` | Grainy grey `#e0e0e0` | Centered 3-line bold headline over sharp 16:9 Showreel frame. | [`ShowreelSection.tsx`](../src/components/suho/ShowreelSection.tsx) |
-| **06** | **Pinned Horizontal Showcase (`#work`)** | `06_work_horizontal_040.png`, `07_work_horizontal_050.png` | Pure `#000000` | GSAP pinned horizontal scroll scrub rail, italic `i` popover, sharp 16:9 frames peeking next card, `1px` scrubber bar (`END OF REEL`). | [`SelectedWorkTrack.tsx`](../src/components/suho/SelectedWorkTrack.tsx) |
-| **07** | **Short Form Light Table + 3D Tilt-Away (`#shorts-runway`)** | `08_shorts_transition_060.png`, `08a_short_form_3cards.png`, `08b_shorts_3d_tilt_away.png` | Grainy light grey over `#01040b` | Side heading `"ویدیوهای کوتاه"` + 3 staggered 9:16 vertical cards (`0`, `84px`, `32px` offsets); exits via 3D perspective `rotateY(-22deg) rotateX(4deg)` tilt-away over `#000` (dock hides). | [`ShortFormTable.tsx`](../src/components/suho/ShortFormTable.tsx) |
-| **08** | **Off the Clock Portal Letter (`#off-clock`)** | `08c_off_clock_portal_letter.png` | Grainy grey + dark square window | Giant `"خارج از تحریریه"` overlapping a dark square portal window revealing pastel emerald/amber gradient inside the overlapping letter. | [`OffClockCover.tsx`](../src/components/suho/OffClockCover.tsx) |
-| **09** | **3 Ambient Spotlight Cards + Cream Washes (`#personal-edits`)** | `09_personal_deadlock_070.png`, `09b_cream_flash_wash.png`, `09c_personal_reze_violet.png`, `10_personal_silksong_080.png` | Dark vignette + radial wash | 3 full-viewport spotlights (`olive/coral`, `violet/gold`, `teal/silver`) separated by grainy cream flash washes (`s-cream-wash`), tilted sharp frames, adaptive dock tints, Digitalban store CTAs. | [`SpotlightFilms.tsx`](../src/components/suho/SpotlightFilms.tsx) |
-| **10** | **Trust Intro + Marquee + Pixel Dissolve (`#clients`)** | `10b_creators_who_trust.png`, `11_clients_trust_090.png`, `12_trust_dissolve_094.png` | Grainy light grey `#e0e0e0` | `"برندها و مخاطبانی که به اعتماد بان‌لاگ تکیه دارند."` intro → dual vertical marquees + DOF blurred metrics → horizontal blue/lavender pixel-particle dissolve canvas. | [`TrustSection.tsx`](../src/components/suho/TrustSection.tsx) |
-| **11** | **Contact Form + Full-Bleed ASCII Footer (`#contact`)** | `13_contact_096.png`, `14_ascii_footer_100.png` | Pure `#000000` | Hairline bottom-bordered form (`POST /api/contact-messages`) + twinkling stars & moon + full-bleed multi-color animated ASCII landscape (`data-universe-theme="hidden"`). | [`ContactAsciiFooter.tsx`](../src/components/suho/ContactAsciiFooter.tsx) |
+| **01** | **Portal Vortex Loader** | `01_loader_000.png`, `02_loader_031.png` | Fullscreen `#020408` | WebGL spiral vortex shader + bottom-left tabular `000%` counter. | گرداب WebGL زمردی/نورانی + شمارندهٔ درصد + نشان جغد. |
+| **02** | **3D Portal Hero** | `03_hero_000.png` | `pin-spacer` `5400px`, `#020408` | 3D dark gothic sanctuary (stairs, glowing floor veins, flames, central vertical light beam). **Side-aligned minimal text** (no box!): bold title + subtitle + italic rotating word + `↓ اسکرول`. Vertical rotated credit on opposite edge. Dark rectangular Bottom Dock (`خانه`). | صحنهٔ فوتورئال سه‌بعدی دروازهٔ جغد طلایی (`IMG_0626.JPG` + باز شدن لولادار در + تالار داخلی) + **تیتر مینیمال کنار صفحه بدون باکس** + حرکت لرزان اول‌شخص. |
+| **03** | **About / Narrative Bio (`#about`)** | `04_about_020.png` | `universe-shift` `4464px`, warm cream `#f5f4f0` | Pure cream surface, **ZERO clutter**. Large centered editorial prose (`~38px`) with **5 rounded-rectangle (`14px` radius) inline video thumbnails** embedded seamlessly inside sentences with soft shadow. Dock switches to **Light** (`درباره`). | بیانیهٔ بان‌لاگ با تایپوگرافی وسط‌چین و ۵ ویدیو-کپسول درون‌متنیِ کلیک‌پذیر (باز شدن پلیر تمام‌صفحه). |
+| **04** | **Chapter Cover ("On the clock.")** | `05_work_cover_030.png` | `900px`, grainy light grey `#e0e0e0` | Full-viewport tactile noise-grain grey, massive empty breathing space, bottom-corner giant muted display title + 1-line subtitle. Light Dock (`برگزیده‌ها`). | کاور فصل «در تحریریه.» با بافت نویز کاغذی خاکستری روشن و تیتر بزرگ گوشهٔ پایین. |
+| **05** | **Pinned Horizontal Showcase (`#work`)** | `06_work_horizontal_040.png`, `07_work_horizontal_050.png` | `6480px`, pure `#000000` | GSAP pinned horizontal scroll track. Top uppercase title + tiny italic `i` info trigger, **sharp-edged (`radius: 0`) large 16:9 media frame** with next card peeking at edge, **1px hairline timeline scrubber** (`0:32 —|— 0:41`), `↓ ادامهٔ اسکرول`. Dark Dock (`برگزیده‌ها`). | ویترین افقی پین‌شدهٔ ویدیوها و گزارش‌های ویژهٔ **برج جغدها و کمپ کاوشگران** (با خط زمان `1px` و پیش‌نمایش تمام‌صفحه). |
+| **06** | **Short Form / Light Table (`#shorts`)** | `08_shorts_transition_060.png` | `1800px`, grainy light grey `#e0e0e0` | Clean cut from `#work` (`پایان ریل` / `↓ ویدیوهای کوتاه`) into grainy grey stage with 3 unfurling vertical short-form cards (`9:16`), followed by `"خارج از تحریریه."` (`Off the Clock`) cover (`900px`). Light Dock (`ریلز`). | ۳ ریلز کوتاه عمودی ۹:۱۶ بان‌لاگ (تکنولوژی، گیم، آنباکسینگ دیجیتال‌بان) با انیمیشن باز شدن بادبزنی روی پس‌زمینهٔ خاکستری نویزدار. |
+| **07** | **Ambient Spotlight Cards (`#personal-edits`)** | `09_personal_deadlock_070.png`, `10_personal_silksong_080.png` | `4336px`, dark vignette + radial wash | Full-viewport stacked spotlight sections. Each has a **unique radial ambient wash** (olive green, teal-slate, amber), expressive display title + 3-line editorial note on one side, and a **sharp square/tilted artwork frame with thin offset border** on the other. Dock takes **accent tint** (`نقد و گیم`). | ۳ اسپات‌لایت تمام‌صفحه برای **رصدخانه (گیم و سینما)** و **خزانهٔ آرتیفکت‌ها (بررسی گجت + لینک خرید دیجیتال‌بان)**. |
+| **08** | **Trust Marquee + Particle Dissolve (`#clients`)** | `11_clients_trust_090.png`, `12_trust_dissolve_094.png` | `4865px`, grainy light grey `#e0e0e0` | Giant centered `"اعتماد"` / `"دیجیتال‌بان"` display word; **dual vertical marquee columns on far edges** (square icons/avatars + numbers) + **DOF-blurred large metrics floating behind**. At bottom, giant word turns solid black and **dissolves into blue/emerald pixel particle dust** into black Contact band. | ویترین اکوسیستم برندها و آمار اعتماد **دیجیتال‌بان × بان‌لاگ** (مارکی عمودی دوتایی + اعداد محوشدهٔ پس‌زمینه + انیمیشن پودر شدن پیکسلی). |
+| **09** | **Contact Form + Full-Bleed ASCII Footer (`#contact`)** | `13_contact_096.png`, `14_ascii_footer_100.png` | `1800px`, pure `#000000` | Drifting ASCII stars + greyscale ASCII moon/owl on side; **minimal hairline bottom-bordered inputs** (`نام`, `ایمیل`, `پیشنهاد خبر یا همکاری` + `ارسال ↗` with ZERO boxes), social links (`اینستاگرام`, `یوتیوب`, `آپارات`, `تلگرام` + `پنل تحریریه`). At 100%, full-bleed **multi-color ASCII art landscape** (greyscale moon, blue/emerald mountains, glowing red/amber orb) and **Bottom Dock hides**. | فرم تماس متصل به `POST /api/contact-messages` (Payload CMS) + فوتر تمام‌صفحهٔ **ASCII چندرنگ** (ماه، کوهستان زمردی/آبی و گوی نورانی). |
 
 ---
 
-## 3. Rebuild Protocol (User Approval Required Before Merge)
-- **Phases 1–7 (Built on unmerged branch `phase-02-hero-suho-dock`):** Full 24-screenshot forensic reference archived + all 11 exact Suho hero & post-door sections wired with hidden-scrollbar Lenis + GSAP ScrollTrigger Universe Shifts.
-- **Phase 8 (Next after approval):** Article Reader (`/news/[slug]`) + Explore/Search (`/explore`) matching the exact minimal Suho aesthetic.
-- **Phases 9 & 10:** Full Technical/Security/RBAC Audit + Final Visual 1:1 Side-by-Side QA against `docs/suho-reference/`.
+## 3. Strict Phase-by-Phase Rebuild Protocol (User Approval Required After Every Phase)
+- **Phase 1 (Current — Awaiting Approval):** Forensic audit of `suho.studio` (14 saved screenshots + this blueprint) + cleanup of all rejected cluttered UI components.
+- **Phase 2:** **Hero Polish + Exact Suho Rectangular Bottom Dock** (side-aligned minimal Persian hero typography without boxes, vertical credit, razor-sharp 3-element rectangular adaptive Bottom Dock + minimal upward menu + vertical wipe).
+- **Phase 3:** **Section 03 (About Prose + 5 Inline Video Pills) + Section 04 (Grainy Chapter Cover)**.
+- **Phase 4:** **Section 05 (Pure-Black Pinned Horizontal Showcase with 1px timeline scrubber) + Section 06 (Grainy Short-Form 9:16 Unfurling Cards)**.
+- **Phase 5:** **Section 07 (Full-Viewport Ambient Spotlight Cards with per-card radial wash & offset border + Digitalban Store CTA)**.
+- **Phase 6:** **Section 08 (TRUST Dual-Column Vertical Marquee + DOF Blurred Metrics + Canvas Pixel Particle Dissolve)**.
+- **Phase 7:** **Section 09 (Minimal Hairline Contact Form wired to Payload CMS + Full-Bleed Multi-Color ASCII Landscape Footer)**.
+- **Phase 8:** **Article Reader (`/news/[slug]`) + Explore/Search (`/explore`)** matching the exact minimal Suho aesthetic.
+- **Phase 9 & 10:** Full Technical/Security/RBAC Audit + Final Visual 1:1 Side-by-Side Comparison against `docs/suho-reference/`!
