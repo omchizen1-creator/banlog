@@ -1201,10 +1201,10 @@ html, body {
   z-index: 1;
   will-change: transform, opacity, clip-path, filter;
   transition:
-    transform 0.92s cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 0.75s ease,
-    clip-path 0.95s cubic-bezier(0.76, 0, 0.24, 1),
-    filter 0.85s ease;
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stage-scene.is-active {
@@ -1212,44 +1212,79 @@ html, body {
   z-index: 12;
 }
 
-/* Scene 0 (3D Hero): scales into depth when exiting */
-.stage-scene--hero { opacity: 1; transform: scale(1); }
-.stage-scene--hero.is-past { opacity: 0; transform: perspective(1400px) scale(1.16); }
+/* Scene 0 (3D Hero): calm forward step through the glowing doorway */
+.stage-scene--hero { opacity: 1; transform: scale(1); filter: blur(0px); }
+.stage-scene--hero.is-past { opacity: 0; transform: scale(1.08); filter: blur(6px); }
 
-/* Transition 1 — Circular Portal Iris Expansion */
-.stage-fx-iris.is-next { clip-path: circle(0% at 50% 50%); opacity: 0.4; }
-.stage-fx-iris.is-active { clip-path: circle(145% at 50% 50%); opacity: 1; }
-.stage-fx-iris.is-past { clip-path: circle(145% at 50% 50%); transform: scale(0.92); opacity: 0; }
+/* Transition 1 — Calm Portal Depth Breathe-In (Hero -> Warm Cream About) */
+.stage-fx-iris.is-next { opacity: 0; transform: scale(1.045) translateY(24px); filter: blur(6px); }
+.stage-fx-iris.is-active { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+.stage-fx-iris.is-past { opacity: 0; transform: scale(0.96) translateY(-28px); }
 
-/* Transition 2 — Split-Aperture Horizontal Shutter */
-.stage-fx-shutter.is-next { clip-path: inset(0% 50% 0% 50%); opacity: 0.5; }
-.stage-fx-shutter.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
-.stage-fx-shutter.is-past { clip-path: inset(0% 0% 0% 0%); transform: scale(1.06); opacity: 0; }
+/* Transition 2 — Weighted Architectural Veil Rise (About -> Chapter Cover) */
+.stage-fx-shutter.is-next { clip-path: inset(100% 0% 0% 0%); transform: translateY(36px); opacity: 0.7; }
+.stage-fx-shutter.is-active { clip-path: inset(0% 0% 0% 0%); transform: translateY(0); opacity: 1; }
+.stage-fx-shutter.is-past { clip-path: inset(0% 0% 0% 0%); transform: scale(0.96); opacity: 0; }
 
-/* Transition 3 — Widescreen 2.39:1 Cinema Letterbox Open */
-.stage-fx-letterbox.is-next { clip-path: inset(48% 0% 48% 0%); opacity: 0.6; }
-.stage-fx-letterbox.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
-.stage-fx-letterbox.is-past { clip-path: inset(0% 0% 0% 0%); transform: scale(0.92); opacity: 0; }
+/* Transition 3 — Gentle Cinema Dimmer & Widescreen Open (Cover -> Pure Black Work) */
+.stage-fx-letterbox.is-next { clip-path: inset(14% 0% 14% 0%); opacity: 0; transform: scale(1.03); }
+.stage-fx-letterbox.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; transform: scale(1); }
+.stage-fx-letterbox.is-past { clip-path: inset(0% 0% 0% 0%); opacity: 0; transform: scale(0.95); }
 
-/* Transition 4 — 3D Perspective Flip-In */
-.stage-fx-flip.is-next { transform: perspective(1400px) rotateX(24deg) translateY(22vh) scale(0.86); opacity: 0; }
-.stage-fx-flip.is-active { transform: perspective(1400px) rotateX(0deg) translateY(0) scale(1); opacity: 1; }
-.stage-fx-flip.is-past { transform: perspective(1400px) rotateX(-18deg) translateY(-14vh) scale(0.9); opacity: 0; }
+/* Transition 4 — Calm Vertical Elevation + Staggered Card Arrival (Work -> 9:16 Reels) */
+.stage-fx-flip.is-next { transform: translateY(48px) scale(0.97); opacity: 0; }
+.stage-fx-flip.is-active { transform: translateY(0) scale(1); opacity: 1; }
+.stage-fx-flip.is-past { transform: translateY(-36px) scale(0.97); opacity: 0; }
 
-/* Transition 5 — Diagonal Cinema Curtain Sweep */
-.stage-fx-diagonal.is-next { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); opacity: 0.5; }
-.stage-fx-diagonal.is-active { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: 1; }
-.stage-fx-diagonal.is-past { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: 0; }
+/* Transition 5 — Slow Studio Dimmer & Lateral Glide (Reels -> Ambient Spotlight) */
+.stage-fx-diagonal.is-next { opacity: 0; transform: scale(1.04); filter: blur(8px); }
+.stage-fx-diagonal.is-active { opacity: 1; transform: scale(1); filter: blur(0px); }
+.stage-fx-diagonal.is-past { opacity: 0; transform: scale(0.96); filter: blur(6px); }
 
-/* Transition 6 — Cinema Camera Rack-Focus Zoom */
-.stage-fx-rackfocus.is-next { transform: scale(1.24); filter: blur(18px); opacity: 0; }
+/* Transition 6 — Subtle Cinema Focus-Pull (Spotlight -> TRUST) */
+.stage-fx-rackfocus.is-next { transform: scale(1.07); filter: blur(9px); opacity: 0; }
 .stage-fx-rackfocus.is-active { transform: scale(1); filter: blur(0px); opacity: 1; }
-.stage-fx-rackfocus.is-past { transform: scale(0.88); filter: blur(14px); opacity: 0; }
+.stage-fx-rackfocus.is-past { transform: scale(0.96); filter: blur(6px); opacity: 0; }
 
-/* Transition 7 — Rising Void Portal + Multi-Color ASCII Footer */
-.stage-fx-void.is-next { clip-path: inset(100% 0% 0% 0%); opacity: 0.6; }
+/* Transition 7 — Quiet Dark Descent into Starfield & ASCII Horizon */
+.stage-fx-void.is-next { clip-path: inset(100% 0% 0% 0%); opacity: 0.4; }
 .stage-fx-void.is-active { clip-path: inset(0% 0% 0% 0%); opacity: 1; }
 .stage-fx-void.is-past { clip-path: inset(0% 0% 0% 0%); opacity: 0; }
+
+/* Beat 3: Staggered Inner Content Breathing Choreography (guides the eye smoothly) */
+.stage-scene .s-about__line,
+.stage-scene .s-cover__copy h2,
+.stage-scene .s-cover__copy p,
+.stage-scene .s-shorts__card,
+.stage-scene .s-spot__copy,
+.stage-scene .s-spot__art,
+.stage-scene .s-form__row {
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+}
+.stage-scene:not(.is-active) .s-about__line { opacity: 0; transform: translateY(26px); }
+.stage-scene.is-active .s-about__line:nth-child(1) { transition-delay: 0.18s; }
+.stage-scene.is-active .s-about__line:nth-child(2) { transition-delay: 0.34s; }
+.stage-scene.is-active .s-about__line:nth-child(3) { transition-delay: 0.5s; }
+
+.stage-scene:not(.is-active) .s-cover__copy h2 { opacity: 0; transform: translateY(32px); }
+.stage-scene.is-active .s-cover__copy h2 { transition-delay: 0.24s; }
+.stage-scene:not(.is-active) .s-cover__copy p { opacity: 0; transform: translateY(20px); }
+.stage-scene.is-active .s-cover__copy p { transition-delay: 0.42s; }
+
+.stage-scene:not(.is-active) .s-shorts__card { opacity: 0; transform: translateY(38px); }
+.stage-scene.is-active .s-shorts__card:nth-child(1) { transition-delay: 0.22s; }
+.stage-scene.is-active .s-shorts__card:nth-child(2) { transition-delay: 0.36s; }
+.stage-scene.is-active .s-shorts__card:nth-child(3) { transition-delay: 0.5s; }
+
+.stage-scene:not(.is-active) .s-spot__copy { opacity: 0; transform: translateX(32px); }
+.stage-scene.is-active .s-spot__copy { transition-delay: 0.26s; }
+.stage-scene:not(.is-active) .s-spot__art { opacity: 0; transform: translateX(-36px) scale(0.96); }
+.stage-scene.is-active .s-spot__art { transition-delay: 0.16s; }
+
+.stage-scene:not(.is-active) .s-form__row { opacity: 0; transform: translateY(18px); }
+.stage-scene.is-active .s-form__row:nth-child(1) { transition-delay: 0.2s; }
+.stage-scene.is-active .s-form__row:nth-child(2) { transition-delay: 0.32s; }
+.stage-scene.is-active .s-form__row:nth-child(3) { transition-delay: 0.44s; }
 
 /* Fit inner sections cleanly into 100dvh */
 .stage-scene > section,
@@ -1260,12 +1295,12 @@ html, body {
   height: 100dvh !important;
 }
 .stage-scene .s-work__track--stage {
-  transition: transform 0.78s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .stage-scene .s-work__slide {
-  opacity: 0.45;
-  transform: scale(0.92);
-  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.42;
+  transform: scale(0.94);
+  transition: opacity 0.65s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .stage-scene .s-work__slide--active {
   opacity: 1;
@@ -1283,30 +1318,4 @@ html, body {
 .stage-scene .s-ascii {
   height: 34vh !important;
   min-height: 0 !important;
-}
-
-/* Minimal Scene Progress Dots (replaces browser scrollbar) */
-.stage-dots {
-  position: fixed;
-  top: 50%;
-  inset-inline-start: 18px;
-  transform: translateY(-50%);
-  z-index: 42;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.stage-dot {
-  width: 6px;
-  height: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.28s ease, background 0.28s ease, border-color 0.28s ease;
-}
-.stage-dot--active {
-  background: var(--emerald);
-  border-color: var(--emerald);
-  transform: scale(1.6);
 }

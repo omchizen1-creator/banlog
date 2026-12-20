@@ -63,7 +63,7 @@ export function StageViewportEngine({ children }: { children: ReactNode }) {
         st.goToScene(st.activeScene + 1)
         setTimeout(() => {
           lockRef.current = false
-        }, 880)
+        }, 1050)
       }
     }
 
@@ -87,7 +87,7 @@ export function StageViewportEngine({ children }: { children: ReactNode }) {
         st.setWorkSlide(st.workSlide - 1)
         setTimeout(() => {
           lockRef.current = false
-        }, 650)
+        }, 720)
         return
       }
 
@@ -96,7 +96,7 @@ export function StageViewportEngine({ children }: { children: ReactNode }) {
         st.goToScene(st.activeScene - 1)
         setTimeout(() => {
           lockRef.current = false
-        }, 880)
+        }, 1050)
       }
     }
 
@@ -104,7 +104,7 @@ export function StageViewportEngine({ children }: { children: ReactNode }) {
       target: window,
       type: 'wheel,touch',
       wheelSpeed: 1,
-      tolerance: 18,
+      tolerance: 22,
       preventDefault: true,
       onDown: stepForward,
       onUp: stepBackward,
@@ -128,26 +128,11 @@ export function StageViewportEngine({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Keep sceneRefs available for future GSAP timelines
   void sceneRefs
 
   return (
     <div className="stage-root" data-active-scene={activeScene}>
       {children}
-
-      {/* Minimal Scene Progress Rail (replaces native browser scrollbar) */}
-      <div className="stage-dots" aria-label="پیشرفت صحنه‌ها">
-        {SCENE_META.map((m, idx) => (
-          <button
-            key={m.id}
-            type="button"
-            className={`stage-dot ${activeScene === idx ? 'stage-dot--active' : ''}`}
-            onClick={() => useScrollStore.getState().goToScene(idx)}
-            aria-label={m.label}
-            title={m.label}
-          />
-        ))}
-      </div>
     </div>
   )
 }
