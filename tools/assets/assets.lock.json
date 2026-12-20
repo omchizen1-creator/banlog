@@ -31,5 +31,49 @@
       "url": "https://polyhaven.com/a/aerial_grass_rock"
     },
     "fetchedAt": "2026-12-20T13:48:15.046Z"
+  },
+  "stone_floor": {
+    "source": "polyhaven",
+    "ref": "medieval_blocks_02",
+    "credit": {
+      "title": "Medieval Blocks 02",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/medieval_blocks_02"
+    },
+    "fetchedAt": "2026-12-20T14:13:50.363Z"
+  },
+  "stone_wall": {
+    "source": "polyhaven",
+    "ref": "castle_brick_07",
+    "credit": {
+      "title": "Castle Brick 07",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/castle_brick_07"
+    },
+    "fetchedAt": "2026-12-20T14:13:54.243Z"
+  },
+  "door_wood": {
+    "source": "polyhaven",
+    "ref": "dark_wooden_planks",
+    "credit": {
+      "title": "Dark Wooden Planks",
+      "author": "Amal Kumar",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/dark_wooden_planks"
+    },
+    "fetchedAt": "2026-12-20T14:13:57.555Z"
+  },
+  "iron": {
+    "source": "polyhaven",
+    "ref": "rusty_metal_02",
+    "credit": {
+      "title": "Rusty Metal 02",
+      "author": "Rob Tuytel",
+      "license": "CC0",
+      "url": "https://polyhaven.com/a/rusty_metal_02"
+    },
+    "fetchedAt": "2026-12-20T14:14:00.966Z"
   }
 }

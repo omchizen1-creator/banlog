@@ -229,6 +229,54 @@
           "resolution": "2k"
         }
       ]
+    },
+    {
+      "id": "stone_floor",
+      "kind": "texture",
+      "out": "textures/stone_floor",
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "medieval_blocks_02",
+          "resolution": "1k"
+        }
+      ]
+    },
+    {
+      "id": "stone_wall",
+      "kind": "texture",
+      "out": "textures/stone_wall",
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "castle_brick_07",
+          "resolution": "1k"
+        }
+      ]
+    },
+    {
+      "id": "door_wood",
+      "kind": "texture",
+      "out": "textures/door_wood",
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "dark_wooden_planks",
+          "resolution": "1k"
+        }
+      ]
+    },
+    {
+      "id": "iron",
+      "kind": "texture",
+      "out": "textures/iron",
+      "sources": [
+        {
+          "type": "polyhaven",
+          "id": "rusty_metal_02",
+          "resolution": "1k"
+        }
+      ]
     }
   ]
 }
