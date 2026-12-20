@@ -26,7 +26,7 @@ export function Hud({ news }: { news: NewsItem[] }) {
   const towerRef = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLDivElement>(null)
   const whiteoutRef = useRef<HTMLDivElement>(null)
-  const goTo = useScrollStore((s) => s.goTo)
+  const navigateToSection = useScrollStore((s) => s.navigateToSection)
 
   useEffect(() => {
     const beatEls: [keyof typeof BEATS, React.RefObject<HTMLDivElement | null>][] = [
@@ -56,15 +56,19 @@ export function Hud({ news }: { news: NewsItem[] }) {
   }, [])
 
   return (
-    <div className="hud">
+    <div id="sanctuary-hud" className="hud">
       <div ref={whiteoutRef} className="hud__whiteout" aria-hidden />
 
       <div className="hud__rail" aria-hidden>
         <div ref={rail} className="hud__rail-fill" />
       </div>
 
-      <button type="button" className="hud__skip" onClick={() => goTo(0.76)}>
-        ورود مستقیم به دروازه
+      <button
+        type="button"
+        className="hud__skip"
+        onClick={() => navigateToSection('#universe-editorial', { wipe: true })}
+      >
+        پرش به تحریریه
       </button>
 
       <section ref={introRef} className="beat beat--intro">

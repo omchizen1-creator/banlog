@@ -10,7 +10,10 @@ import { Sanctuary } from './sanctuary/Sanctuary'
 import { Safe } from './lib/Safe'
 import { SHOTS } from './scene.config'
 
+import { useScrollStore } from '../scroll/store'
+
 export default function Experience() {
+  const heroHidden = useScrollStore((s) => s.shiftProgress > 0.95)
   const [debug] = useState(
     () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug'),
   )
@@ -31,6 +34,7 @@ export default function Experience() {
   return (
     <Canvas
       flat /* tone mapping happens in post (AgX) */
+      frameloop={heroHidden ? 'demand' : 'always'}
       shadows="soft"
       dpr={dpr}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}

@@ -1,34 +1,21 @@
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { World } from '../../components/World'
-import type { NewsItem } from '../../hud/Hud'
+import { getHomeEditorialBundle, getPublishedPosts } from '../../lib/cms'
+import type { DockZoneCounts } from '../../components/BottomDock'
 
 export const revalidate = 60
 
-async function getOwlTowerNews(): Promise<NewsItem[]> {
-  try {
-    const payload = await getPayload({ config })
-    const { docs } = await payload.find({
-      collection: 'posts',
-      where: { and: [{ zone: { equals: 'owl-tower' } }, { _status: { equals: 'published' } }] },
-      sort: '-publishedAt',
-      limit: 6,
-      depth: 0,
-    })
-    return docs.map((d) => ({
-      id: d.id,
-      title: String(d.title),
-      slug: String(d.slug ?? d.id),
-      excerpt: (d.excerpt as string | null) ?? null,
-      publishedAt: (d.publishedAt as string | null) ?? null,
-    }))
-  } catch (e) {
-    console.warn('[BANLOG] could not load news from CMS', e)
-    return []
-  }
-}
-
 export default async function Home() {
-  const news = await getOwlTowerNews()
-  return <World news={news} />
+  const [bundle, allPosts] = await Promise.all([getHomeEditorialBundle(), getPublishedPosts(40)])
+
+  const zoneCounts: DockZoneCounts = {
+    'owl-tower': 0,
+    'explorers-camp': 0,
+    observatory: 0,
+    'artifact-vault': 0,
+  }
+  for (const post of allPosts) {
+    zoneCounts[post.zone] = (zoneCounts[post.zone] ?? 0) + 1
+  }
+
+  return <World bundle={bundle} zoneCounts={zoneCounts} />
 }
