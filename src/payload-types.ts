@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     posts: Post;
     media: Media;
+    'contact-messages': ContactMessage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +81,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -89,8 +91,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -159,9 +165,22 @@ export interface Post {
    */
   slug?: string | null;
   zone: 'owl-tower' | 'explorers-camp' | 'observatory' | 'artifact-vault';
+  format: 'article' | 'video-feature' | 'short-reel' | 'deep-analysis' | 'gadget-review';
+  featured?: boolean | null;
   workflow?: ('writing' | 'review' | 'approved') | null;
   excerpt?: string | null;
   heroImage?: (number | null) | Media;
+  videoUrl?: string | null;
+  videoDuration?: string | null;
+  readingTime?: number | null;
+  rating?: number | null;
+  accentColor?: string | null;
+  tags?:
+    | {
+        tag: string;
+        id?: string | null;
+      }[]
+    | null;
   content?: {
     root: {
       type: string;
@@ -177,6 +196,12 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
+  storeProduct?: {
+    enabled?: boolean | null;
+    productName?: string | null;
+    productPrice?: string | null;
+    productUrl?: string | null;
+  };
   author?: (number | null) | User;
   publishedAt?: string | null;
   updatedAt: string;
@@ -222,6 +247,20 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages".
+ */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  topic?: ('editorial' | 'review' | 'store' | 'other') | null;
+  message: string;
+  status?: ('new' | 'read' | 'replied') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -255,6 +294,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'contact-messages';
+        value: number | ContactMessage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -331,10 +374,31 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   zone?: T;
+  format?: T;
+  featured?: T;
   workflow?: T;
   excerpt?: T;
   heroImage?: T;
+  videoUrl?: T;
+  videoDuration?: T;
+  readingTime?: T;
+  rating?: T;
+  accentColor?: T;
+  tags?:
+    | T
+    | {
+        tag?: T;
+        id?: T;
+      };
   content?: T;
+  storeProduct?:
+    | T
+    | {
+        enabled?: T;
+        productName?: T;
+        productPrice?: T;
+        productUrl?: T;
+      };
   author?: T;
   publishedAt?: T;
   updatedAt?: T;
@@ -385,6 +449,19 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  topic?: T;
+  message?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -422,6 +499,46 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName?: string | null;
+  tagline?: string | null;
+  brandEmerald?: string | null;
+  brandAmber?: string | null;
+  storeName?: string | null;
+  storeUrl?: string | null;
+  storeCtaLabel?: string | null;
+  instagram?: string | null;
+  youtube?: string | null;
+  aparat?: string | null;
+  telegram?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  tagline?: T;
+  brandEmerald?: T;
+  brandAmber?: T;
+  storeName?: T;
+  storeUrl?: T;
+  storeCtaLabel?: T;
+  instagram?: T;
+  youtube?: T;
+  aparat?: T;
+  telegram?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
