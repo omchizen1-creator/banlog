@@ -126,13 +126,37 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Manage BANLOG writers, editors, and admins completely separate from Digitalban store accounts.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Displayed as the public author byline on published posts.
+   */
   name?: string | null;
+  /**
+   * Unique editorial handle (e.g. ali-tech).
+   */
+  username?: string | null;
+  /**
+   * Admin: full access & user creation | Editor: review & publish | Writer: draft & submit for review.
+   */
   roles: ('admin' | 'editor' | 'writer')[];
+  /**
+   * Primary editorial desk assigned to this writer.
+   */
+  specialty?: ('tech' | 'gaming' | 'cinema' | 'gadgets') | null;
+  /**
+   * Uncheck to revoke panel login without deleting authored posts.
+   */
+  active?: boolean | null;
+  /**
+   * Optional 1-2 line author biography.
+   */
+  bio?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -154,33 +178,77 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Editorial publishing desk for BANLOG articles, videos, reels, and gadget reviews.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
   id: number;
+  /**
+   * Primary editorial headline.
+   */
   title: string;
   /**
-   * Leave empty to derive from title
+   * Leave empty to derive from title.
    */
   slug?: string | null;
+  /**
+   * Determines which editorial zone features this post.
+   */
   zone: 'owl-tower' | 'explorers-camp' | 'observatory' | 'artifact-vault';
+  /**
+   * Video Feature -> horizontal reel | Short Reel -> 9:16 table | Analysis/Review -> spotlight.
+   */
   format: 'article' | 'video-feature' | 'short-reel' | 'deep-analysis' | 'gadget-review';
+  /**
+   * Pins this post into the homepage primary showcase.
+   */
   featured?: boolean | null;
+  /**
+   * Writers move drafts to Review; editors approve and publish.
+   */
   workflow?: ('writing' | 'review' | 'approved') | null;
+  /**
+   * Short 1-2 sentence summary shown on cards and search results.
+   */
   excerpt?: string | null;
+  /**
+   * Upload high-res cover image (16:9 for features, 9:16 for reels).
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * Direct video URL opened inside the fullscreen cinema player.
+   */
   videoUrl?: string | null;
+  /**
+   * Formatted duration shown on the timeline scrubber.
+   */
   videoDuration?: string | null;
+  /**
+   * Estimated read time in minutes.
+   */
   readingTime?: number | null;
+  /**
+   * Editorial review score out of 10.
+   */
   rating?: number | null;
+  /**
+   * Optional ambient glow hex code.
+   */
   accentColor?: string | null;
+  /**
+   * Topic keywords for search & SEO.
+   */
   tags?:
     | {
         tag: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Full rich-text article body.
+   */
   content?: {
     root: {
       type: string;
@@ -196,13 +264,34 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Optionally link a Digitalban store product card beneath this review.
+   */
   storeProduct?: {
+    /**
+     * Toggle store purchase card.
+     */
     enabled?: boolean | null;
+    /**
+     * Exact product name displayed on CTA.
+     */
     productName?: string | null;
+    /**
+     * Optional price hint.
+     */
     productPrice?: string | null;
+    /**
+     * Full digitalban.ir product URL.
+     */
     productUrl?: string | null;
   };
+  /**
+   * Automatically set to creator.
+   */
   author?: (number | null) | User;
+  /**
+   * Official publication timestamp.
+   */
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -347,7 +436,11 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  username?: T;
   roles?: T;
+  specialty?: T;
+  active?: T;
+  bio?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
