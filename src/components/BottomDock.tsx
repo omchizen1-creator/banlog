@@ -8,11 +8,10 @@ import type { SiteConfig, ZoneId } from '../lib/zones'
 export type DockZoneCounts = Record<ZoneId, number>
 
 const NAV_ITEMS = [
-  { id: 'about', label: 'درباره', target: '#about' },
-  { id: 'work', label: 'برگزیده‌ها', target: '#work-cover' },
-  { id: 'shorts', label: 'ریلز', target: '#shorts' },
-  { id: 'personal-edits', label: 'نقد و گیم', target: '#off-clock-cover' },
-  { id: 'clients', label: 'اعتماد', target: '#clients' },
+  { id: 'paper-world', label: 'جهانِ بین سطرها', target: '#paper-world' },
+  { id: 'work', label: 'ویدیوها', target: '#work-cover' },
+  { id: 'shorts', label: 'ویدیوهای کوتاه', target: '#shorts' },
+  { id: 'personal-edits', label: 'برگزیده‌ها', target: '#personal-edits' },
 ] as const
 
 /**

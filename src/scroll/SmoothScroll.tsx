@@ -41,9 +41,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       onUpdate: (self) => useScrollStore.getState().setProgress(self.progress),
     })
 
-    // 2. Door Exit → Cream `#about` Universe Shift (`15_universe_shift_entry.png`)
+    // 2. Door Exit → World Between the Lines (`#paper-world`) Universe Shift
     const shiftTrigger = ScrollTrigger.create({
-      trigger: '#about',
+      trigger: '#paper-world',
       start: 'top bottom',
       end: 'top 25%',
       scrub: true,

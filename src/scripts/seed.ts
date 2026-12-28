@@ -1,7 +1,8 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../payload.config'
-import { DEFAULT_SITE_CONFIG, FALLBACK_POSTS } from '../lib/zones'
+import { DEFAULT_SITE_CONFIG } from '../lib/zones'
+import { SEED_EDITORIAL_FIXTURES as FALLBACK_POSTS } from '../lib/dev-fixtures'
 
 function makeRichText(paragraphs: string[]) {
   return {

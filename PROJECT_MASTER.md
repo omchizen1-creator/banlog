@@ -1,59 +1,38 @@
-# PROJECT_MASTER — BANLOG (بان‌لاگ)
+# BANLOG (`بان‌لاگ`) — پروژهٔ جهان سینمایی تحریریه (مستر معماری)
 
-> **Single Source of Truth** — Read this file at the start of any work session to avoid re-reading the entire codebase. Updated at the end of every section/phase.
+- **مالک پروژه:** سیامک — مدیرعامل دیجیتال‌بان
+- **مخزن:** `omchizen1-creator/banlog`
+- **مبنا (Baseline):** `main` (`6228097`)
+- **شاخهٔ مستندات و پروتوتایپ پنل (پکیج ۱ — محفوظ برای فاز پس از وب‌سایت عمومی):** `feat/editorial-cms-platform` (`d9a232d`)
+- **شاخهٔ فعال پیاده‌سازی وب‌سایت عمومی:** `feat/banlog-public-editorial-universe`
 
-## 1. Product Vision & Identity
-- **Name:** بان‌لاگ (BANLOG) — editorial & video-centric companion magazine of **دیجیتال‌بان (`digitalban.ir`)**.
-- **Domain:** Tech & digital news, gaming, cinema, deep analysis, and gadget reviews (Zoomit-grade Persian RTL editorial depth).
-- **Store Integration:** Connects cleanly to `digitalban.ir` (store CTA cards, navbar/footer links), while keeping a **100% separate Payload CMS 3 admin panel** (`/admin`) with zero overlap with the store's backend.
-- **Mascot & Brand Palette:** Owl mascot (جغد) + Emerald (`#2dffb0` / `#0f7a55`), Warm Amber (`#ffb35c`), Midnight Ink (`#020408` / `#06100c`), Editorial Paper (`#f4f2ee` / `#f6ead7`). *(Note: `digitalban.ir` timed out from the remote server; palette/logo tokens are centralized in CSS variables & `SiteSettings` so official Digitalban logo/colors can be swapped in one place.)*
-- **Creative Benchmark (`suho.studio` craft fused with BANLOG identity):**
-  1. Pitch-black luminous portal vortex loader with owl emblem & tabular Persian progress.
-  2. **First-person trembling, suspenseful 3D Hero** (`sanctuary`/castle entrance): grounded eye-level handheld micro-tremor, hesitant human step cadence approaching the massive gate until it opens and pulls the viewer inside toward the Owl Tower.
-  3. **Universe Shift 3D perspective transitions** between dark WebGL/void scenes and bright tactile paper-grain editorial sections.
-  4. **Floating adaptive frosted-glass bottom dock** (owl mark, live section label, dynamic light/dark/accent theme, upward glass drawer, vertical-column refraction wipe transition).
-  5. **Video-centric storytelling**: inline video-pill triggers, scroll-scrubbed horizontal showcase carousel, unfurling 9:16 vertical short-reels, full-viewport ambient spotlight cards, and glowing ASCII owl/horizon footer.
+---
 
-## 2. Non-Negotiable Technical Rules
-1. **No primitive geometry for 3D architecture** (scanned PBR ground plane, shaders, and particles OK).
-2. **100% free 3D asset pipeline:** Poly Haven (CC0) → Sketchfab free (`cc0`/`by`/`by-sa`) → Hugging Face free Spaces (`FLUX.1-schnell` → `TRELLIS` / `Stable Fast 3D`). No paid APIs; Hunyuan3D excluded (EU licence).
-3. **Stack:** Next.js App Router + TypeScript + Payload CMS 3 (SQLite dev → Postgres prod) + R3F + Drei + Postprocessing (Bloom, DOF, AgX, Noise, Vignette) + Lenis + GSAP ScrollTrigger + Zustand + Vazirmatn (RTL).
-4. **Git & Quality Workflow:** 10 Sections × 5 Phases each (`section-XX-<slug>` branch → implement → polish → full green tests → update this file → merge into `main`).
+## تصمیم کلیدی مالک: اولویت نخست با وب‌سایت عمومی
 
-## 3. Standard 5-Phase Protocol (per Section)
-- **P1:** Spec, file map & branch creation (`section-XX-<slug>`).
-- **P2:** Core implementation.
-- **P3:** Visual, motion, RTL & UX polish.
-- **P4:** Automated verification (`tsc`, `lint`, `build`, runtime/browser tests) — must be 100% green.
-- **P5:** Section audit, update `PROJECT_MASTER.md`, commit & merge into `main`.
+ترتیب پیاده‌سازی تغییر کرده است:
+1. ابتدا **وب‌سایت عمومی اصیل، سینمایی و تحریریه‌ای بان‌لاگ** به‌طور کامل در ۶ مرحله (Stage 1 تا Stage 6) ساخته، تست و تایید می‌شود.
+2. **پنل مدیریت جدید (`/panel`)** پس از تایید نهایی وب‌سایت عمومی پیاده‌سازی خواهد شد. تمامی مستندات و پروتوتایپ پکیج ۱ روی شاخهٔ `feat/editorial-cms-platform` دست‌نخورده حفظ شده‌اند.
+3. تمام بخش‌های عمومی به‌صورت **داده‌محور (Data-Driven)** و سازگار با اتصال آینده به Payload CMS طراحی می‌شوند (سند `docs/public-website/CMS_BINDING_MAP.md`).
 
-## 4. 10-Section Roadmap & Live Status
+---
 
-| # | Section | Branch | Status | Summary / Notes |
-|---|---|---|---|---|
-| 01 | Foundation, Payload 3 + Next.js Scaffold & Baseline Fixes | `section-01-foundation` | ✅ Done (Merged) | Scaffolded Payload 3.97 + Next 16.4.6 + React 19.2.9 + R3F/Drei/Postprocessing/GSAP/Lenis, fixed `Loader.tsx`, `optimize.mjs`, `Posts.ts`, ESLint 9 flat config & React 19 lint rules. `typecheck`, `lint`, `build` 100% green. |
-| 02 | Independent Payload CMS 3, RBAC, Editorial Schema & Seed | `section-02-cms-rbac` | ✅ Done (Merged) | Expanded `Posts` (4 zones, video/reel formats, ratings, tags, Digitalban store links), added `ContactMessages`, `SiteSettings` global, `src/lib/cms.ts`, `src/scripts/seed.ts` (12 Persian posts), and Vitest RBAC tests (3/3 pass). `typecheck`, `lint`, `build` green. |
-| 03 | 100% Free 3D Asset Pipeline & Scene Calibration | `section-03-assets` | ✅ Done (Merged) | Ran Poly Haven CC0 pipeline (`sunset.hdr`, 4 ground PBR WebP maps, `lantern.glb` 33.9k→13.3k tris / 643KB), added `assets-status.json` generation & guarded all R3F loads/preloads for zero 404s. `typecheck`, `lint`, `build` green. |
-| 04 | Owl Portal Loader & Trembling First-Person 3D Gate Hero | `section-04-hero-rebuild` | ✅ Done (Merged) | User-approved photorealistic 3D depth-displaced Owl Sanctuary (`PhotorealStage.tsx`, `depth.png`, pixel-locked hinged golden Owl Door leaves, photorealistic gothic cathedral `interior.webp`, live GLSL flames/lanterns/seam/mist/1500 particles in `LiveFX.tsx`, WebGL vortex `Loader.tsx`, trembling `CameraRig.tsx`). |
-| 05 | Universe-Shift Scroll Transitions & Adaptive Glass Dock | `section-05-scroll-dock` | 🔄 Done (Awaiting User Approval) | GSAP ScrollTrigger 3D perspective Universe Shift (`SmoothScroll.tsx`), tactile Light-Paper Editorial Universe + Dark Cinema & Emerald Store Bridge bands (`EditorialUniverse.tsx`), Floating Adaptive Frosted-Glass Bottom Dock + Upward Drawer (`BottomDock.tsx` with `dark`/`light`/`emerald` themes), 7-column staggered vertical refraction wipe (`PageWipe.tsx`), zero hydration errors. |
-| 06 | Video-Centric Editorial I: Owl Tower News & Horizontal Carousel | `section-06-editorial-news` | ⏳ Pending (User Approval) | Narrative bio with inline video pills, Owl Tower hot news, pinned horizontal scroll-scrubbed showcase |
-| 07 | Video-Centric Editorial II: Short Reels, Cinema/Games & Gadgets | `section-07-reels-zones` | ⏳ Pending | Unfurling 9:16 video reels, Observatory & Artifact Vault ambient spotlights + Digitalban store CTAs |
-| 08 | Article Reader, Explore/Search & Glowing ASCII Footer | `section-08-reader-footer` | ⏳ Pending | Zoomit-grade `/news/[slug]`, `/explore` archive & search, ASCII owl footer & contact form |
-| 09 | Full Technical, Security, RBAC & Performance Audit | `section-09-tech-audit` | ⏳ Pending | Deep security/RBAC check, WebGL/mobile perf, SEO/OG/sitemap, zero-warning build |
-| 10 | Final UX/UI Walkthrough, Browser QA & Delivery | `section-10-final-qa` | ⏳ Pending | Live desktop + mobile browser verification, final polish, complete handoff docs |
+## هویت خلاقانهٔ اصیل بان‌لاگ (بازنشستگی کپی Suho Studio)
 
-## 5. Architecture & Key File Map
-*(Updated automatically as sections land in `main`)*
-- `PROJECT_MASTER.md` — This master index.
-- `setup.sh` — Initial Payload 3 + Next.js bootstrap script.
-- `tools/assets/` — Free 3D asset pipeline (`manifest.json`, `pipeline.mjs`, `optimize.mjs`, `sources/*`).
-- `src/payload.config.ts`, `src/access/roles.ts`, `src/collections/*` — Payload CMS 3 & RBAC.
-- `src/app/(frontend)/` — Public Persian RTL app routes.
-- `src/experience/` — Three.js / R3F photorealistic 3D depth-displaced Owl Sanctuary (`sanctuary/PhotorealStage.tsx`, `LiveFX.tsx`, `camera/CameraRig.tsx`, `Effects.tsx`).
-- `src/components/` — `World.tsx`, `EditorialUniverse.tsx`, `BottomDock.tsx`, `PageWipe.tsx`.
-- `src/hud/`, `src/loader/`, `src/scroll/` — Overlay UI, WebGL vortex portal loader, Lenis/GSAP scroll + Universe Shift store.
+بان‌لاگ یک **رسانهٔ مستقل و سینمایی فارسی** در حوزه‌های فناوری، فرهنگ دیجیتال، گیمینگ، سینما، هوش مصنوعی، علم و نوآوری، گزارش‌های تحقیقی، تحلیل‌های اختصاصی، آموزش و بررسی‌های تحریریه‌ای است — **نه فروشگاه آنلاین**.
 
-## 6. Decision & Change Log
-- **2026-12-20:** Initialized `PROJECT_MASTER.md` with 10-section × 5-phase plan. Identified baseline bugs in `Loader.tsx` (phase dependency clearing `t2`) and `optimize.mjs` (`MeshoptSimplifier.ready` not awaited). Confirmed `digitalban.ir` unreachable from remote US server (timeout).
-- **2026-12-20 (Hero Photoreal Upgrade — Approved & Merged):** Replaced procedural geometry with user-approved 2.5D/3D depth-displaced photorealistic Owl Sanctuary (`IMG_0626.JPG` + pixel-locked hinged 3D golden Owl Door leaves + matching generated gothic cathedral interior + live GLSL emerald flames, lanterns, pulsing seam, waterfall mist & 1,500 3D particles). Merged into `main`.
-- **2026-12-20 (Section 05):** Built Universe-Shift 3D perspective transitions, multi-universe bands (`light` paper grain, `dark` cinema, `emerald` Digitalban store bridge), Floating Adaptive Frosted-Glass Bottom Dock with Upward Drawer, and 7-column staggered vertical refraction wipe on branch `section-05-scroll-dock`.
+الهام اولیه از کیفیت سینمایی Suho Studio کارکرد خود را به پایان رسانده است؛ دستورالعمل کپی‌برداری Suho (`docs/SUHO_REFERENCE_BLUEPRINT.md`) بازنشسته و حذف شده است.
+
+### شخصیت محوری: «جغد زندهٔ بان‌لاگ»
+جغد برگرفته از هویت رسمی جغد آبی دیجیتال‌بان و بان‌لاگ، به‌عنوان همراه هوشمند بازدیدکننده در سراسر جهان‌های سایت حضور دارد و با **ماشین حالت صریح (Explicit FSM)** رفتارهای طبیعی (خواب، بیداری، پلک زدن، رصد نشانگر در محدودهٔ طبیعی، کج کردن سر، آماده‌سازی پرواز، بلند شدن، بال زدن، سر خوردن، فرود، نشستن، کنجکاوی روی تیترها و استراحت) و دگردیسی هنری متناسب با هر جهان (جغد پردار قلعه ← جغد اوریگامی آبی کبالت ← نقش جوهر روزنامه ← پیکسلی تلویزیون CRT ← سیلوئت اتاق ظهور ← صورت فلکی کهکشان ← ASCII فوتر) را اجرا می‌کند.
+
+---
+
+## نقشهٔ ۶ مرحله‌ای وب‌سایت عمومی (Stages 1–6)
+
+1. **Stage 1 (جاری):** ممیزی و پاکسازی امن اولیه، معماری دادهٔ عمومی بدون Fallback نمایشی، طراحی و سیستم انیمیشن جغد ۳بعدی با FSM، یکپارچه‌سازی جغد در قلعهٔ ورودی، دگردیسی به جغد اوریگامی، ورود به فصل «جهانِ بین سطرها»، تعامل واقعی با داستان‌ها و ناوبری مستقیم به مقالات، حالت مطالعه مستقیم و کنترل‌های سئوی پیش از لانچ.
+2. **Stage 2:** تکمیل جهان کاغذی تعاملی، فصل «روزنامه‌ای که زنده است» (Section 03) و «از میز تحریریه / ماشین تحریر» (Section 04).
+3. **Stage 3:** «پشتِ صفحه / دیوار تلویزیون‌های CRT گیمینگ» (Section 05)، «اتاق ظهور / تاریک‌خانه سینما» (Section 06) و «پرونده‌های ویژه / آرشیو سری» (Section 07).
+4. **Stage 4:** تجربهٔ چندرسانه‌ای واقعی (Section 08)، «کهکشان مطالب» (Section 09)، دگردیسی‌های جغد و «بازگشت جغد / فوتر ASCII» (Section 10).
+5. **Stage 5:** صفحات کامل خواندن مقاله، آرشیوها، جست‌وجو، دسته‌بندی‌ها، نویسندگان، مجموعه‌ها و ابزارهای مطالعه.
+6. **Stage 6:** پاکسازی نهایی مخزن، بهینه‌سازی عملکرد (Surface Laptop 4 / Iris Xe و موبایل)، دسترس‌پذیری، سئو، رگرسیون و شواهد پذیرش.

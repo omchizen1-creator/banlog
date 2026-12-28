@@ -14,6 +14,23 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    const allowPublicIndexing = process.env.BANLOG_ALLOW_PUBLIC_INDEXING === 'true'
+    if (allowPublicIndexing) {
+      return [
+        {
+          source: '/(panel|admin)/:path*',
+          headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+        },
+      ]
+    }
+    return [
+      {
+        source: '/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ]
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

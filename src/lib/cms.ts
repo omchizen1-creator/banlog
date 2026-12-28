@@ -2,7 +2,6 @@ import { getPayload, type Where } from 'payload'
 import config from '@payload-config'
 import {
   DEFAULT_SITE_CONFIG,
-  FALLBACK_POSTS,
   type ContentFormat,
   type EditorialPost,
   type SiteConfig,
@@ -63,12 +62,17 @@ export async function getSiteSettings(): Promise<SiteConfig> {
       aparat: String(g.aparat || DEFAULT_SITE_CONFIG.aparat),
       telegram: String(g.telegram || DEFAULT_SITE_CONFIG.telegram),
     }
-  } catch {
+  } catch (err) {
+    console.error('[banlog/cms] Failed to load site-settings:', err)
     return DEFAULT_SITE_CONFIG
   }
 }
 
-export async function getPublishedPosts(limit = 24): Promise<EditorialPost[]> {
+/**
+ * Fetches genuine published posts directly from Payload CMS.
+ * Never silently substitutes invented/demo posts when the database is empty or errors.
+ */
+export async function getPublishedPosts(limit = 30): Promise<EditorialPost[]> {
   try {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
@@ -78,11 +82,23 @@ export async function getPublishedPosts(limit = 24): Promise<EditorialPost[]> {
       limit,
       depth: 1,
     })
-    if (docs.length === 0) return FALLBACK_POSTS
     return docs.map((d) => mapDoc(d as unknown as Record<string, unknown>))
-  } catch {
-    return FALLBACK_POSTS
+  } catch (err) {
+    console.error('[banlog/cms] Failed to query published posts:', err)
+    return []
   }
+}
+
+/**
+ * Persian-friendly search normalization (unifies Arabic/Persian Yeh & Kaf and trims whitespace).
+ */
+export function normalizePersianQuery(input: string): string {
+  return input
+    .trim()
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ۀ/g, 'ه')
+    .replace(/\s+/g, ' ')
 }
 
 export async function searchPublishedPosts({
@@ -90,45 +106,44 @@ export async function searchPublishedPosts({
   query,
   format,
   limit = 24,
+  page = 1,
 }: {
   zone?: ZoneId
   query?: string
   format?: ContentFormat
   limit?: number
-}): Promise<EditorialPost[]> {
+  page?: number
+}): Promise<{ docs: EditorialPost[]; totalDocs: number; totalPages: number; page: number; dbError: boolean }> {
   try {
     const payload = await getPayload({ config })
     const conditions: Where[] = [{ _status: { equals: 'published' } }]
     if (zone) conditions.push({ zone: { equals: zone } })
     if (format) conditions.push({ format: { equals: format } })
     if (query && query.trim()) {
-      const q = query.trim()
+      const q = normalizePersianQuery(query)
       conditions.push({
         or: [{ title: { like: q } }, { excerpt: { like: q } }],
       })
     }
-    const { docs } = await payload.find({
+    const res = await payload.find({
       collection: 'posts',
       where: { and: conditions },
       sort: '-publishedAt',
       limit,
+      page,
       depth: 1,
     })
-    if (docs.length > 0) return docs.map((d) => mapDoc(d as unknown as Record<string, unknown>))
-  } catch {
-    // fall through to filtered fallback
-  }
-
-  return FALLBACK_POSTS.filter((p) => {
-    if (zone && p.zone !== zone) return false
-    if (format && p.format !== format) return false
-    if (query && query.trim()) {
-      const q = query.trim().toLowerCase()
-      const hay = `${p.title} ${p.excerpt ?? ''} ${p.tags.join(' ')}`.toLowerCase()
-      if (!hay.includes(q)) return false
+    return {
+      docs: res.docs.map((d) => mapDoc(d as unknown as Record<string, unknown>)),
+      totalDocs: res.totalDocs,
+      totalPages: res.totalPages,
+      page: res.page ?? page,
+      dbError: false,
     }
-    return true
-  })
+  } catch (err) {
+    console.error('[banlog/cms] searchPublishedPosts failed:', err)
+    return { docs: [], totalDocs: 0, totalPages: 1, page, dbError: true }
+  }
 }
 
 export async function getPostBySlug(slug: string): Promise<{
@@ -148,17 +163,34 @@ export async function getPostBySlug(slug: string): Promise<{
       const doc = docs[0] as unknown as Record<string, unknown>
       return { post: mapDoc(doc), richContent: doc.content ?? null }
     }
-  } catch {
-    // fall through to demo fallback
+    return null
+  } catch (err) {
+    console.error('[banlog/cms] getPostBySlug failed:', err)
+    return null
   }
-
-  const fallback = FALLBACK_POSTS.find((p) => p.slug === decoded)
-  if (fallback) return { post: fallback, richContent: null }
-  return null
 }
 
 export async function getHomeEditorialBundle() {
-  const [posts, settings] = await Promise.all([getPublishedPosts(30), getSiteSettings()])
+  let dbError = false
+  let posts: EditorialPost[] = []
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'posts',
+      where: { _status: { equals: 'published' } },
+      sort: '-publishedAt',
+      limit: 40,
+      depth: 1,
+    })
+    posts = docs.map((d) => mapDoc(d as unknown as Record<string, unknown>))
+  } catch (err) {
+    console.error('[banlog/cms] getHomeEditorialBundle failed:', err)
+    dbError = true
+  }
+
+  const settings = await getSiteSettings()
+  const featured = posts.filter((p) => p.featured)
+  const paperWorldStories = (featured.length >= 3 ? featured : posts).slice(0, 3)
   const hotNews = posts.filter((p) => p.zone === 'owl-tower').slice(0, 6)
   const videoFeatures = posts
     .filter((p) => p.format === 'video-feature' || p.zone === 'explorers-camp')
@@ -171,11 +203,12 @@ export async function getHomeEditorialBundle() {
 
   return {
     settings,
-    hotNews: hotNews.length ? hotNews : FALLBACK_POSTS.filter((p) => p.zone === 'owl-tower'),
-    videoFeatures: videoFeatures.length ? videoFeatures : FALLBACK_POSTS.filter((p) => p.zone === 'explorers-camp'),
-    shortReels: shortReels.length ? shortReels : FALLBACK_POSTS.filter((p) => p.format === 'short-reel'),
-    spotlights: spotlights.length
-      ? spotlights
-      : FALLBACK_POSTS.filter((p) => (p.zone === 'observatory' || p.zone === 'artifact-vault') && p.format !== 'short-reel'),
+    dbError,
+    allPosts: posts,
+    paperWorldStories,
+    hotNews,
+    videoFeatures,
+    shortReels,
+    spotlights,
   }
 }
