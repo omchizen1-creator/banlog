@@ -32,9 +32,16 @@
 
 ---
 
-## ۳. نتیجهٔ راستی‌آزمایی رگرسیون پس از پاکسازی اولیه
+## ۳. پاکسازی Stage 1.5 — حذف کامل جغد ۳بعدی پرندهٔ رویه‌ای (Procedural Owl)
 
-- `npm run typecheck` ← **پاس (۰ خطا)**
-- `npm run lint` ← **پاس (۰ خطا، ۰ هشدار)**
-- `npm run test:int` ← **پاس (۲ فایل، ۳/۳ تست سبز در ۱۳.۰۲ ثانیه)**
+بر اساس تصمیم صریح مالک مبنی بر رد مدل ۳بعدی پرنده و جایگزینی با **جغد اوریگامی آبی کبالت رسمی** (ایستا و یکپارچه در محیط) و فلسفهٔ **تصویرسازی‌های زنده (Living Illustrations)**، فایل‌های زیر به‌طور کامل حذف شدند:
+
+| فایل حذف‌شده | دلیل حذف | جایگزین Stage 1.5 |
+|---|---|---|
+| `src/experience/owl/OwlCharacter3D.tsx` | مدل ۳بعدی رویه‌ای ردشده توسط مالک | دارایی شفاف و باکیفیت `/assets/owl/origami-owl.webp` (استخراج‌شده و بازسازی‌شده از مرجع مالک) |
+| `src/experience/owl/CastleOwlGuide.tsx` | پرواز دائمی جغد در قلعه (منسوخ) | جغد اوریگامی پنهان روی پایهٔ سنگی قلعه در `PhotorealStage.tsx` + `CastleLivingAtmosphere.tsx` |
+| `src/experience/owl/owlStateMachine.ts` | ماشین حالت پرواز ۱۲گانه (منسوخ) | `src/lib/living-world/eventScheduler.ts` (زمان‌بندی رویدادهای طبیعی محیط) |
+| `src/components/worlds/PaperWorldCanvas.tsx` | بوم ۳بعدی ربان و جغد پرنده در جهان کاغذی (منسوخ) | تصویرسازی یکپارچه روز/شب + جغد اوریگامی نشسته روی ربان سرخ در `PaperWorldSection.tsx` |
+| `tests/int/owl-fsm-and-cms.int.spec.ts` | تست‌های مربوط به ماشین حالت جغد پرندهٔ حذف‌شده | `tests/int/living-world.int.spec.ts` (تست چرخهٔ تهران، تقویم فصول شمسی، زمان‌بند رویدادها و نگاشت معنایی مقالات) |
+
 

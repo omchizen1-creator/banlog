@@ -1165,154 +1165,346 @@ html.lenis, html.lenis body { height: auto; }
   border-color: rgba(255, 255, 255, 0.24);
 }
 
-/* ---------- Section 02: «جهانِ بین سطرها» (The World Between the Lines) ---------- */
+/* ---------- Section 02: «جهانِ بین سطرها» (Living Illustration Paper World) ---------- */
 .pw-section {
   position: relative;
-  min-height: 104vh;
+  min-height: 100vh;
   width: 100%;
   overflow: hidden;
-  background: #062886;
+  background: #051c64;
   color: #f8fafc;
   isolation: isolate;
-  padding: 84px clamp(16px, 4vw, 56px) 92px;
+  padding: 74px clamp(18px, 4vw, 56px) 104px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
-.pw-sky {
+
+.pw-stage {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(62% 52% at 32% 30%, rgba(28, 95, 224, 0.45) 0%, transparent 70%),
-    linear-gradient(180deg, #041d66 0%, #072d95 42%, #0c3fb8 72%, #1a3268 100%);
+  overflow: hidden;
+  pointer-events: none;
 }
-/* Paper-fold atmospheric seam transitioning smoothly from Castle into Cobalt Sky */
+
+.pw-master-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  user-select: none;
+}
+.pw-master-art--day {
+  z-index: 0;
+}
+.pw-master-art--night {
+  z-index: 1;
+  transition: opacity 1.4s ease;
+}
+
+/* Atmospheric top seam blending smoothly from Castle into Paper World */
 .pw-paper-veil {
   position: absolute;
   top: 0;
   inset-inline: 0;
-  height: 110px;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(2, 4, 8, 0.88) 0%, rgba(4, 29, 102, 0.35) 55%, transparent 100%);
-  pointer-events: none;
+  height: 120px;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(2, 4, 8, 0.84) 0%, rgba(4, 24, 86, 0.28) 58%, transparent 100%);
 }
 
-.pw-header {
-  position: relative;
-  z-index: 14;
-  max-width: 440px;
-  margin-inline-start: 0;
-  text-align: right;
-  padding-top: 8px;
-}
-.pw-kicker {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #bfdbfe;
-  background: rgba(4, 22, 74, 0.56);
-  border: 1px solid rgba(147, 197, 253, 0.28);
-  padding: 4px 12px;
-  border-radius: 999px;
-  margin-bottom: 12px;
-}
-.pw-title {
-  margin: 0;
-  font-size: clamp(44px, 6.2vw, 86px);
-  font-weight: 900;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  color: #ffffff;
-  text-shadow: 0 14px 36px rgba(3, 14, 52, 0.45);
-}
-.pw-subtitle {
-  margin-top: 12px;
-  font-size: clamp(13px, 1.15vw, 15px);
-  line-height: 1.8;
-  color: rgba(232, 241, 255, 0.86);
-  max-width: 34ch;
+/* Drifting high-altitude paper clouds */
+.pw-clouds {
+  position: absolute;
+  inset: 0 0 42% 0;
+  z-index: 2;
+  background:
+    radial-gradient(28% 12% at 20% 24%, rgba(255, 249, 238, 0.12) 0%, transparent 72%),
+    radial-gradient(32% 14% at 72% 18%, rgba(219, 234, 254, 0.11) 0%, transparent 74%),
+    radial-gradient(24% 10% at 54% 34%, rgba(255, 248, 232, 0.09) 0%, transparent 70%);
+  animation: pwCloudDrift 42s ease-in-out infinite alternate;
 }
 
-/* Layer 1: Sculptural Paper-Craft Editorial Setpieces */
-.pw-sculptures {
+/* Sunlit paper dust motes */
+.pw-dust-layer {
   position: absolute;
   inset: 0;
-  z-index: 9;
-  pointer-events: none;
+  z-index: 5;
+  background-image:
+    radial-gradient(1.6px 1.6px at 18% 42%, rgba(255, 246, 224, 0.55) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 44% 26%, rgba(255, 246, 224, 0.42) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 68% 58%, rgba(255, 246, 224, 0.5) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 82% 38%, rgba(255, 246, 224, 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 32% 68%, rgba(255, 246, 224, 0.4) 50%, transparent 100%);
+  animation: pwDustFloat 18s ease-in-out infinite alternate;
 }
-.pw-sculpture {
+
+/* Subtle Mars Visor Glint anchored directly onto the Astronaut's visor */
+.pw-visor-glint {
   position: absolute;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: filter 0.35s ease, opacity 0.35s ease;
-  will-change: transform;
+  left: 34.5%;
+  top: 22.5%;
+  width: 11.5%;
+  height: 18%;
+  border-radius: 50%;
+  z-index: 4;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
-.pw-sculpture img {
+.pw-visor-glint::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 244, 214, 0.55) 50%, transparent 64%);
+  transform: translateX(-110%);
+}
+.pw-visor-glint.is-active {
+  opacity: 1;
+}
+.pw-visor-glint.is-active::after {
+  animation: pwVisorSweep 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Gentle light breeze passing along the crimson woven ribbon */
+.pw-ribbon-shimmer {
+  position: absolute;
+  left: 42%;
+  top: 56%;
+  width: 36%;
+  height: 36%;
+  z-index: 3;
+  background: radial-gradient(ellipse at 52% 48%, rgba(255, 196, 180, 0.14) 0%, transparent 64%);
+  mix-blend-mode: screen;
+  animation: pwRibbonBreeze 9s ease-in-out infinite alternate;
+}
+
+/* Loose manuscript pages drifting slowly in sunlight */
+.pw-loose-pages {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.pw-loose-pages.is-active {
+  opacity: 1;
+}
+.pw-loose-page {
+  position: absolute;
+  width: 24px;
+  height: 16px;
+  background: linear-gradient(135deg, #f7efde 0%, #dfc9a2 100%);
+  border-radius: 2px;
+  box-shadow: 0 6px 14px rgba(5, 15, 48, 0.28);
+}
+.pw-loose-page--1 {
+  left: 16%;
+  top: 46%;
+}
+.pw-loose-page--2 {
+  left: 54%;
+  top: 38%;
+  width: 18px;
+  height: 12px;
+}
+.pw-loose-pages.is-active .pw-loose-page--1 {
+  animation: pwLoosePageDrift1 6.2s ease-in-out forwards;
+}
+.pw-loose-pages.is-active .pw-loose-page--2 {
+  animation: pwLoosePageDrift2 6.2s ease-in-out 0.6s forwards;
+}
+
+/* Tiny folded paper birds soaring calmly in the distant sky */
+.pw-origami-birds {
+  position: absolute;
+  left: 10%;
+  top: 10%;
+  width: 24%;
+  height: 18%;
+  z-index: 4;
+}
+.pw-bird {
+  position: absolute;
+  width: 24px;
+  height: 14px;
+  filter: drop-shadow(0 4px 8px rgba(4, 15, 48, 0.35));
+}
+.pw-bird--1 {
+  left: 18%;
+  top: 22%;
+  animation: pwBirdGlide1 19s ease-in-out infinite alternate;
+}
+.pw-bird--2 {
+  left: 52%;
+  top: 50%;
+  width: 18px;
+  animation: pwBirdGlide2 23s ease-in-out infinite alternate;
+}
+.pw-bird--3 {
+  left: 72%;
+  top: 16%;
+  width: 15px;
+  opacity: 0.45;
+  transition: opacity 1s ease;
+  animation: pwBirdGlide1 26s ease-in-out infinite alternate-reverse;
+}
+.pw-origami-birds.is-flock .pw-bird--3 {
+  opacity: 0.9;
+}
+
+/* Giant Engraved Paper Whale gliding slowly in the upper-left sky */
+.pw-living-whale {
+  position: absolute;
+  left: clamp(1%, 2.4vw, 4.5%);
+  top: clamp(72px, 11vh, 118px);
+  width: clamp(160px, 17.5vw, 285px);
+  z-index: 4;
+  transition: filter 1.2s ease, opacity 0.4s ease;
+  animation: pwWhaleGlide 22s ease-in-out infinite alternate;
+}
+.pw-living-whale__img {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 22px 38px rgba(4, 16, 56, 0.42));
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.pw-sculpture:hover img, .pw-sculpture.is-focused img {
-  transform: scale(1.035);
-}
-.pw-sculpture:not(.is-focused) {
-  opacity: 0.9;
-}
-.pw-sculpture.is-focused {
-  opacity: 1;
-  z-index: 11;
+  filter: drop-shadow(0 18px 30px rgba(4, 16, 52, 0.38));
 }
 
-/* Astronaut centered-left emerging organically from the layered manuscript ridges */
-.pw-sculpture--astronaut {
-  left: clamp(16%, 22vw, 27%);
-  top: clamp(92px, 12vh, 136px);
-  width: clamp(240px, 27vw, 410px);
-}
-/* Floating Brutalist Paper City hovering cleanly below «جهانِ بین سطرها» subtitle in open cobalt sky */
-.pw-sculpture--city {
-  right: clamp(7%, 9.5vw, 12%);
-  top: clamp(325px, 41vh, 405px);
-  width: clamp(165px, 17vw, 260px);
-}
-/* Engraved Flying Paper Whale soaring upper-left cobalt sky */
-.pw-sculpture--whale {
-  left: clamp(1%, 2.5vw, 4%);
-  top: clamp(78px, 11vh, 118px);
-  width: clamp(170px, 19vw, 310px);
-}
-
-/* Editorial Callout Pins & Hairlines */
-.pw-visor-pin {
+/* Floating Brutalist Paper City in the mid-right sky with miniature train & glowing windows */
+.pw-living-city {
   position: absolute;
-  left: 52%;
-  top: 40%;
-  width: 14px;
-  height: 14px;
+  right: clamp(5%, 8vw, 11%);
+  top: clamp(275px, 34vh, 365px);
+  width: clamp(165px, 17vw, 265px);
+  z-index: 4;
+  transition: filter 1.2s ease;
+  animation: pwCityHover 16s ease-in-out infinite alternate;
+}
+.pw-living-city__img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 22px 34px rgba(4, 14, 48, 0.44));
+}
+
+/* Miniature illuminated train passing along the city's viaduct */
+.pw-city-train {
+  position: absolute;
+  left: 16%;
+  top: 59%;
+  width: 66%;
+  height: 6px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  opacity: 0;
+  overflow: hidden;
+}
+.pw-city-train__car {
+  width: 9px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffe7a3, #ffb547);
+  box-shadow: 0 0 8px rgba(255, 196, 86, 0.85);
+}
+.pw-city-train.is-passing {
+  opacity: 1;
+}
+.pw-city-train.is-passing .pw-city-train__car {
+  animation: pwTrainPass 6.8s linear forwards;
+}
+
+/* Tiny warm illuminated windows on the floating paper city */
+.pw-city-windows {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  transition: opacity 1.1s ease;
+}
+.pw-city-windows.is-lit {
+  opacity: 0.92;
+}
+.pw-city-windows i {
+  position: absolute;
+  width: 3.5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #ffdf8c;
+  box-shadow: 0 0 7px rgba(255, 206, 98, 0.9);
+}
+
+/* Official Cobalt-Blue Origami Owl perched naturally on the woven crimson ribbon */
+.pw-ribbon-owl {
+  position: absolute;
+  margin: 0;
+  left: 64.5%;
+  top: 71.5%;
+  width: clamp(74px, 6.2vw, 100px);
+  z-index: 7;
   transform: translate(-50%, -50%);
 }
-.pw-pin {
+.pw-ribbon-owl__ambient-shadow {
   position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 82%;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(28, 6, 8, 0.56) 0%, rgba(28, 6, 8, 0) 74%);
+  filter: blur(3px);
+}
+.pw-ribbon-owl__contact-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 56%;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 2, 4, 0.78) 0%, transparent 72%);
+}
+.pw-ribbon-owl__img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: filter 1.2s ease;
+  filter: drop-shadow(0 6px 12px rgba(6, 12, 34, 0.32));
+}
+
+/* Interactive Story Anchor Pins */
+.pw-anchors {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+.pw-anchor {
+  position: absolute;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
   direction: rtl;
 }
-.pw-pin--city {
-  left: -18px;
-  top: 44%;
-  transform: translateX(-72%);
+.pw-anchor--astronaut {
+  left: 41%;
+  top: 32%;
 }
-.pw-pin--whale {
-  left: 10%;
-  bottom: -14px;
+.pw-anchor--city {
+  right: clamp(7%, 10vw, 13%);
+  top: clamp(435px, 53vh, 495px);
+}
+.pw-anchor--whale {
+  left: clamp(5%, 7vw, 9%);
+  top: clamp(195px, 27vh, 250px);
 }
 .pw-pin-dot {
   display: block;
@@ -1321,84 +1513,95 @@ html.lenis, html.lenis body { height: auto; }
   border-radius: 50%;
   background: #e1261c;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 0 5px rgba(225, 38, 28, 0.25);
+  box-shadow: 0 0 0 5px rgba(225, 38, 28, 0.24);
   flex-shrink: 0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.pw-anchor.is-focused .pw-pin-dot,
+.pw-anchor:hover .pw-pin-dot {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.28);
 }
 .pw-pin-tag {
-  background: rgba(244, 234, 213, 0.94);
-  color: #141210;
-  font-size: 11.5px;
+  background: rgba(246, 238, 220, 0.92);
+  color: #161310;
+  font-size: 11px;
   font-weight: 800;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 4px;
   border: 1px solid rgba(20, 18, 16, 0.14);
-  box-shadow: 0 8px 20px rgba(4, 16, 52, 0.32);
+  box-shadow: 0 8px 18px rgba(4, 16, 52, 0.28);
   white-space: nowrap;
 }
 
-/* Layer 2: Multi-Plane Layered Persian Manuscript Cliffs */
-.pw-cliffs {
-  position: absolute;
-  inset-inline: -3%;
-  bottom: -4%;
-  z-index: 6;
-  pointer-events: none;
-  will-change: transform;
+/* Header in upper-right cobalt sky */
+.pw-header {
+  position: relative;
+  z-index: 14;
+  max-width: 410px;
+  margin-inline-start: 0;
+  text-align: right;
+  padding-top: 4px;
 }
-.pw-cliffs img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
+.pw-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #dbeafe;
+  background: rgba(4, 20, 68, 0.56);
+  border: 1px solid rgba(147, 197, 253, 0.26);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
 }
-.pw-cliffs--far {
-  bottom: 6%;
-  opacity: 0.72;
-  filter: brightness(0.92) contrast(1.04);
+.pw-title {
+  margin: 0;
+  font-size: clamp(40px, 5.4vw, 76px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 12px 32px rgba(3, 14, 52, 0.48);
 }
-.pw-cliffs--near {
-  z-index: 8;
-  bottom: -8%;
-  filter: drop-shadow(0 -12px 26px rgba(5, 19, 64, 0.35));
+.pw-subtitle {
+  margin-top: 10px;
+  font-size: clamp(12.5px, 1.08vw, 14.5px);
+  line-height: 1.75;
+  color: rgba(235, 243, 255, 0.88);
+  max-width: 32ch;
 }
 
-/* Layer 3: Interactive 3D Crimson Bookmark Ribbon + Folded Cobalt Origami Owl */
-.pw-canvas-wrap, .pw-fallback-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-}
-.pw-fallback-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Layer 4: Accessible Torn-Cream Manuscript Story Card & Stepper */
+/* Organic Integrated Editorial Sheet sitting directly on the open cream manuscript page (left side) */
 .pw-foreground {
   position: relative;
   z-index: 15;
   margin-top: auto;
   display: flex;
+  flex-direction: row-reverse;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
 }
-.pw-story-card {
-  width: min(460px, 100%);
-  background: linear-gradient(155deg, #f7efde 0%, #ede0c4 100%);
-  color: #141210;
-  padding: 20px 22px 18px;
-  border-radius: 3px 16px 4px 14px;
-  border: 1px solid rgba(58, 43, 24, 0.22);
-  box-shadow:
-    0 20px 44px rgba(3, 12, 42, 0.45),
-    0 5px 0 0 #d9c5a0,
-    0 10px 0 0 #bfa57b;
+.pw-manuscript-sheet {
+  position: relative;
+  width: min(440px, 100%);
+  background: linear-gradient(158deg, rgba(247, 238, 218, 0.92) 0%, rgba(235, 220, 188, 0.88) 100%);
+  backdrop-filter: blur(4px);
+  color: #161310;
+  padding: 18px 22px 16px;
+  border-radius: 2px 12px 2px 10px;
+  border-inline-start: 3px solid #c92018;
+  box-shadow: 0 14px 32px rgba(4, 14, 42, 0.28);
+  transform-origin: bottom left;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
 }
-.pw-story-card__meta {
+.pw-manuscript-sheet.is-corner-lifted {
+  transform: perspective(700px) rotateX(1.8deg) rotateY(-1.6deg) translateY(-2px);
+  box-shadow: 0 20px 38px rgba(4, 14, 42, 0.34);
+}
+.pw-manuscript-sheet__meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1406,37 +1609,41 @@ html.lenis, html.lenis body { height: auto; }
   font-size: 11.5px;
   font-weight: 700;
   color: #5b4933;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
-.pw-story-card__zone {
+.pw-manuscript-sheet__zone {
   background: #0b339e;
   color: #ffffff;
   padding: 2px 9px;
   border-radius: 999px;
   font-size: 11px;
 }
-.pw-story-card__dot { opacity: 0.45; }
-.pw-story-card__title {
+.pw-manuscript-sheet__dot { opacity: 0.45; }
+.pw-manuscript-sheet__title {
   margin: 0;
-  font-size: clamp(19px, 2vw, 25px);
+  font-size: clamp(18px, 1.85vw, 23px);
   font-weight: 900;
-  line-height: 1.4;
+  line-height: 1.42;
   color: #0e0c0a;
 }
-.pw-story-card__title a {
+.pw-manuscript-sheet__title a {
   color: inherit;
   text-decoration: none;
 }
-.pw-story-card__title a:hover {
+.pw-manuscript-sheet__title a:hover {
   color: #0b339e;
 }
-.pw-story-card__excerpt {
-  margin: 8px 0 14px;
-  font-size: 13px;
-  line-height: 1.75;
-  color: #3f3428;
+.pw-manuscript-sheet__excerpt {
+  margin: 6px 0 12px;
+  font-size: 12.8px;
+  line-height: 1.72;
+  color: #3a2f24;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.pw-story-card__actions {
+.pw-manuscript-sheet__actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1447,17 +1654,17 @@ html.lenis, html.lenis body { height: auto; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  border-radius: 6px;
+  padding: 7px 15px;
+  border-radius: 5px;
   background: #141210;
   color: #f7efde;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   transition: background 0.18s ease, transform 0.18s ease;
 }
 .pw-read-cta:hover {
-  background: #d21d16;
+  background: #c92018;
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -1468,6 +1675,70 @@ html.lenis, html.lenis body { height: auto; }
   text-decoration: none;
   border-bottom: 1px solid rgba(11, 51, 158, 0.35);
   padding-bottom: 2px;
+}
+
+/* Pause / Reduced motion rules for Paper World living micro-animations */
+.pw-section.is-paused *,
+.pw-section.is-paused *::after {
+  animation-play-state: paused !important;
+}
+.pw-section.is-reduced .pw-clouds,
+.pw-section.is-reduced .pw-dust-layer,
+.pw-section.is-reduced .pw-living-whale,
+.pw-section.is-reduced .pw-living-city,
+.pw-section.is-reduced .pw-bird {
+  animation-duration: 48s !important;
+}
+
+@keyframes pwCloudDrift {
+  0% { transform: translate3d(-2%, 0, 0); }
+  100% { transform: translate3d(2.5%, 1.2%, 0); }
+}
+@keyframes pwDustFloat {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.45; }
+  100% { transform: translate3d(12px, -16px, 0); opacity: 0.8; }
+}
+@keyframes pwVisorSweep {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(125%); }
+}
+@keyframes pwRibbonBreeze {
+  0% { transform: translate3d(-6px, 0, 0); opacity: 0.4; }
+  100% { transform: translate3d(10px, -4px, 0); opacity: 0.85; }
+}
+@keyframes pwWhaleGlide {
+  0% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  50% { transform: translate3d(20px, -8px, 0) rotate(0.8deg); }
+  100% { transform: translate3d(38px, 4px, 0) rotate(-0.6deg); }
+}
+@keyframes pwCityHover {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -10px, 0); }
+}
+@keyframes pwTrainPass {
+  0% { transform: translateX(-35px); }
+  100% { transform: translateX(180px); }
+}
+@keyframes pwBirdGlide1 {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); }
+  50% { transform: translate3d(34px, -12px, 0) scale(1.03); }
+  100% { transform: translate3d(62px, 6px, 0) scale(0.92); }
+}
+@keyframes pwBirdGlide2 {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-44px, -14px, 0); }
+}
+@keyframes pwLoosePageDrift1 {
+  0% { transform: translate3d(0, 0, 0) rotate(8deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.78; }
+  100% { transform: translate3d(125px, -55px, 0) rotate(68deg); opacity: 0; }
+}
+@keyframes pwLoosePageDrift2 {
+  0% { transform: translate3d(0, 0, 0) rotate(-14deg); opacity: 0; }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.65; }
+  100% { transform: translate3d(-90px, -42px, 0) rotate(-52deg); opacity: 0; }
 }
 
 /* Bottom-Left Story Stepper (`01 — 03`) */
@@ -1777,40 +2048,53 @@ html.lenis, html.lenis body { height: auto; }
   .enav__pill { padding: 0 9px; font-size: 11px; }
   .pw-section {
     min-height: 100vh;
-    padding: 70px 16px 86px;
+    padding: 68px 16px 96px;
     gap: 14px;
   }
+  .pw-master-art {
+    object-position: 44% 42%;
+  }
   .pw-header { max-width: 100%; }
-  .pw-title { font-size: clamp(32px, 10vw, 44px); }
-  .pw-subtitle { font-size: 12.5px; max-width: 32ch; }
-  .pw-sculpture--astronaut {
-    left: 50%;
-    top: 238px;
-    transform: translateX(-50%) !important;
-    width: min(215px, 58vw);
+  .pw-title { font-size: clamp(32px, 9.5vw, 44px); }
+  .pw-subtitle { font-size: 12.2px; max-width: 30ch; }
+  .pw-living-whale {
+    left: 2%;
+    top: 196px;
+    width: 118px;
   }
-  .pw-sculpture--city {
+  .pw-living-city {
     right: 3%;
-    top: 268px;
-    width: 96px;
+    top: 252px;
+    width: 106px;
   }
-  .pw-sculpture--whale {
-    left: 3%;
-    top: 215px;
-    width: 108px;
+  .pw-ribbon-owl {
+    left: 74%;
+    top: 47%;
+    width: 66px;
   }
+  .pw-anchor--astronaut { left: 42%; top: 38%; }
+  .pw-anchor--city { right: 6%; top: 336px; }
+  .pw-anchor--whale { left: 6%; top: 238px; }
   .pw-pin-tag { display: none; }
-  .pw-cliffs--far { bottom: 20%; }
-  .pw-cliffs--near { bottom: 8%; }
-  .pw-story-card {
-    padding: 15px 16px;
+  .pw-manuscript-sheet {
+    padding: 14px 16px;
   }
-  .pw-story-card__title { font-size: 17px; }
+  .pw-manuscript-sheet__title { font-size: 16.5px; }
   .direct-view__grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pw-sculpture, .pw-cliffs, .pw-iris-transition, .pw-iris-ring {
+  .pw-clouds,
+  .pw-dust-layer,
+  .pw-living-whale,
+  .pw-living-city,
+  .pw-bird,
+  .pw-ribbon-shimmer,
+  .pw-loose-page,
+  .pw-city-train__car,
+  .pw-visor-glint::after,
+  .pw-iris-transition,
+  .pw-iris-ring {
     animation: none !important;
     transition: none !important;
   }

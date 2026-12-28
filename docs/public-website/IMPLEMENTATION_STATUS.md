@@ -18,9 +18,14 @@
 | **Stage 1** | فصل ۰۲ — «جهانِ بین سطرها» (آسمان کبالت، صخره‌های کاغذی خطی چندلایه، ربان سرخ ۳بعدی، جغد اوریگامی آبی روی ربان، ۳ مجسمه کاغذی متصل به مطالب واقعی CMS، گذار بازتاب نقاب و ناوبری مقاله) | **Verified** | `PaperWorldSection.tsx`, `PaperWorldCanvas.tsx`, `public/assets/paper-world/*.webp` |
 | **Stage 1** | ناوبری دائمی تحریریه + حالت مطالعهٔ مستقیم + صفحهٔ آرشیو و جست‌وجوی `/news` + خودمیزبانی فونت `Vazirmatn` | **Verified** | `EditorialNav.tsx`, `DirectReadingView.tsx`, `src/app/(frontend)/news/page.tsx`, `src/app/(frontend)/fonts/*` |
 | **Stage 1** | کنترل‌های پیش از لانچ `noindex` منطبق با گوگل | **Verified** | `X-Robots-Tag: noindex, nofollow` + `robots.txt` (`Allow: /`) بررسی‌شده روی سرور تولیدی |
-| **Stage 1** | راستی‌آزمایی جامع Stage 1 (typecheck، lint، تست واحد/یکپارچه ۹/۹، build، تست مرورگر در ۶ ابعاد + ویدیو ضبط‌شده) | **Verified** | `docs/public-website/stage-01/STAGE_01_EVIDENCE.md` + ۱۲ اسکرین‌شات + ویدیو `.webm` |
-| **Stage 2** | تکمیل جهان کاغذی، فصل ۰۳ «روزنامه‌ای که زنده است»، فصل ۰۴ «از میز تحریریه / ماشین تحریر» | **Planned** | پس از تایید ایستگاه بصری Stage 1 |
+| **Stage 1.5** | حذف کامل جغد ۳بعدی پرنده (`OwlCharacter3D`, `CastleOwlGuide`, `owlStateMachine`, `PaperWorldCanvas`) و جایگزینی با جغد اوریگامی رسمی آبی کبالت (استخراج‌شده از مرجع مالک) | **Implemented** | `public/assets/owl/origami-owl.webp` + مقایسهٔ کنارهم `01-reference-vs-isolated-owl.png` |
+| **Stage 1.5** | چرخهٔ واقعی شبانه‌روز تهران (`Asia/Tehran`، ۱۰ فاز، محاسبهٔ نجومی طلوع/غروب) و فصل‌های تقویم شمسی (بهار، تابستان، پاییز، زمستان + نوروز، یلدا، کریسمس) | **Implemented** | `src/lib/living-world/tehranTime.ts`, `persianSeason.ts`, `usePreferencesStore.ts` |
+| **Stage 1.5** | موتور رویدادهای محیطی طبیعی (`EnvironmentalEventScheduler`) + قلعهٔ زنده با دارایی‌های ترازپیکسلی روز/غروب/شب/۴فصل، پرندهٔ نشسته با زنجیرهٔ علّی، پنجره‌ها، موج آب، شهاب‌سنگ و جغد پنهان | **Implemented** | `PhotorealStage.tsx`, `CastleLivingAtmosphere.tsx`, `public/assets/sanctuary/exterior-*.webp` |
+| **Stage 1.5** | بازسازی کیفیت بصری «جهانِ بین سطرها» (تصویرسازی یکپارچه روز/شب، جغد اوریگامی روی ربان سرخ، نهنگ کاغذی، پرندگان اوریگامی، قطار مینیاتوری شهر معلق، بازتاب نقاب، برگ‌های معلق، تیتر ادغام‌شده روی صفحهٔ کتاب) | **Implemented** | `PaperWorldSection.tsx`, `public/assets/paper-world/world-{day,night}.webp`, `globals.css` |
+| **Stage 1.5** | رفع ایرادات Stage 1 (نگاشت معنایی مقالات به‌جای اندیس کور، اصلاح فیلتر دسته‌بندی گیمینگ/سینما/فناوری، شتاب بارگذاری اولیه، مستندسازی محیط‌های آینده در `FUTURE_ENVIRONMENTS.md`) | **Implemented** | `editorial-sections.ts`, `cms.ts`, `news/page.tsx`, `Loader.tsx`, `FUTURE_ENVIRONMENTS.md` |
+| **Stage 2** | فصل ۰۳ «روزنامه‌ای که زنده است»، فصل ۰۴ «از میز تحریریه / ماشین تحریر» (در انتظار تایید بصری Stage 1.5) | **Planned** | پس از تایید ایستگاه بصری Stage 1.5 |
 | **Stage 3** | فصل ۰۵ «پشتِ صفحه (دیوار CRT گیمینگ)»، فصل ۰۶ «اتاق ظهور (سینما)»، فصل ۰۷ «پرونده‌های ویژه» | **Planned** | پس از تایید Stage 2 |
-| **Stage 4** | فصل ۰۸ «تجربه ویدیویی واقعی»، فصل ۰۹ «کهکشان مطالب»، دگردیسی‌های جغد و فصل ۱۰ «بازگشت جغد / فوتر ASCII» | **Planned** | پس از تایید Stage 3 |
+| **Stage 4** | فصل ۰۸ «تجربه ویدیویی واقعی»، فصل ۰۹ «کهکشان مطالب» و فصل ۱۰ «بازگشت جغد / فوتر ASCII» | **Planned** | پس از تایید Stage 3 |
 | **Stage 5** | صفحات کامل مقاله، دسته‌بندی‌ها، برچسب‌ها، نویسندگان، مجموعه‌ها، درباره، تماس و ۴۰۴ اختصاصی | **Planned** | پس از تایید Stage 4 |
 | **Stage 6** | پاکسازی نهایی مخزن، بهینه‌سازی عملکرد، دسترس‌پذیری، سئو، رگرسیون و تحویل نهایی وب‌سایت عمومی | **Planned** | پس از تایید Stage 5 |
+

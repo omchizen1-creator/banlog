@@ -1,0 +1,59 @@
+{
+  "timestamp": "2026-12-28T22:27:57.640Z",
+  "coldStartMs": 5130,
+  "domContentLoadedMs": 257,
+  "headersCheck": {
+    "xRobotsTag": "noindex, nofollow",
+    "robotsTxt": "User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\n"
+  },
+  "overlapChecks": {
+    "desktop": {
+      "owlRect": {
+        "x": 884,
+        "y": 597,
+        "w": 89,
+        "h": 93
+      },
+      "owlVisibleInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false
+    },
+    "mobile": {
+      "owlRect": {
+        "x": 256,
+        "y": 363,
+        "w": 66,
+        "h": 69
+      },
+      "owlVisibleInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false
+    }
+  },
+  "reducedMotionCheck": "none",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "screenshots": [
+    "04-castle-daylight.png",
+    "02-castle-hidden-owl.png",
+    "13-castle-season-summer.png",
+    "07-paper-world-daylight.png",
+    "08-paper-world-owl-closeup.png",
+    "03-castle-sunrise.png",
+    "05-castle-sunset.png",
+    "06-castle-midnight.png",
+    "09-paper-world-night.png",
+    "12-castle-season-spring.png",
+    "14-castle-season-autumn.png",
+    "15-castle-season-winter.png",
+    "10-castle-mobile-390x844.png",
+    "11-paper-world-mobile-390x844.png"
+  ],
+  "videos": [
+    "castle-living-30s-stationary.webm",
+    "paper-world-living-30s-stationary.webm",
+    "day-night-scroll-coldstart.webm"
+  ]
+}

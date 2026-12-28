@@ -24,10 +24,22 @@ export function World({
 }) {
   const readingMode = usePreferencesStore((s) => s.readingMode)
   const hydrate = usePreferencesStore((s) => s.hydrate)
+  const refreshWorldClock = usePreferencesStore((s) => s.refreshWorldClock)
 
   useEffect(() => {
     hydrate()
-  }, [hydrate])
+    const tick = () => {
+      if (!document.hidden) {
+        refreshWorldClock()
+      }
+    }
+    const timer = window.setInterval(tick, 60_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [hydrate, refreshWorldClock])
 
   const hudNews = bundle.hotNews.map((p) => ({
     id: p.id,

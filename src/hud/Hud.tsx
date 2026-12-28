@@ -17,9 +17,9 @@ function beatOpacity(p: number, [a, b]: readonly [number, number]) {
 }
 
 /**
- * Atmospheric editorial HUD beats for Section 01 (The Castle & Living Owl Guide).
- * Never obscures the owl, the gate, or interactive controls, and always provides
- * immediate direct access to stories for visitors who want to skip the entrance.
+ * Editorial HUD for Section 01 (The Living Castle).
+ * Displays current Tehran solar phase & Persian season subtly, and provides immediate
+ * direct access to «جهانِ بین سطرها» and Direct Reading Mode without blocking artwork.
  */
 export function Hud({ news }: { news: NewsItem[] }) {
   const introRef = useRef<HTMLDivElement>(null)
@@ -28,12 +28,15 @@ export function Hud({ news }: { news: NewsItem[] }) {
   const towerRef = useRef<HTMLDivElement>(null)
   const whiteoutRef = useRef<HTMLDivElement>(null)
   const [wordIdx, setWordIdx] = useState(0)
+
   const navigateToSection = useScrollStore((s) => s.navigateToSection)
   const setReadingMode = usePreferencesStore((s) => s.setReadingMode)
   const markCastleVisited = usePreferencesStore((s) => s.markCastleVisited)
+  const solar = usePreferencesStore((s) => s.solar)
+  const seasonal = usePreferencesStore((s) => s.seasonal)
 
   useEffect(() => {
-    const id = setInterval(() => setWordIdx((i) => (i + 1) % ROTATING_WORDS.length), 2400)
+    const id = setInterval(() => setWordIdx((i) => (i + 1) % ROTATING_WORDS.length), 2600)
     return () => clearInterval(id)
   }, [])
 
@@ -69,21 +72,23 @@ export function Hud({ news }: { news: NewsItem[] }) {
       <div ref={whiteoutRef} className="hud__whiteout" aria-hidden />
 
       <div className="hud__credit" aria-hidden>
-        <span>بان‌لاگ · از خانوادهٔ دیجیتال‌بان</span>
+        <span suppressHydrationWarning>
+          بان‌لاگ · {seasonal.faSeasonLabel} · {solar.faLabel} تهران ({solar.tehranTimeLabel})
+        </span>
         <span className="hud__credit-globe">◎</span>
       </div>
 
-      {/* Beat 0: Establishing Castle + Owl sleeping on left stone parapet */}
+      {/* Beat 0: Living Castle establishing view */}
       <section ref={introRef} className="suho-hero-text">
         <h1>بان‌لاگ.</h1>
-        <p className="suho-hero-text__role">جهان سینمایی تحریریه و روایت.</p>
+        <p className="suho-hero-text__role">جهان زندهٔ تحریریه، روایت و تصویر.</p>
         <p className="suho-hero-text__sub">خبر، تحلیل و داستان در</p>
         <p key={wordIdx} className="suho-hero-text__rot">
           {ROTATING_WORDS[wordIdx]}
         </p>
         <div className="hero-entry-actions">
           <span className="suho-hero-text__scroll">
-            <span>↓</span> اسکرول برای بیدار کردن جغد و ورود
+            <span>↓</span> اسکرول برای عبور از دروازه
           </span>
           <div className="hero-skip-row">
             <button
@@ -110,28 +115,28 @@ export function Hud({ news }: { news: NewsItem[] }) {
         </div>
       </section>
 
-      {/* Beat 1: Owl awakens and takes flight */}
+      {/* Beat 1: Ascending the stone steps */}
       <section ref={approachRef} className="suho-whisper">
-        <span className="suho-whisper__kicker">۰۱ / بیداری جغد</span>
-        <h2>همراه تو به پرواز درآمد…</h2>
-        <p>جغد بان‌لاگ مسیر پله‌های سنگی را به سوی دروازه نشان می‌دهد.</p>
+        <span className="suho-whisper__kicker">۰۱ / پله‌های سنگی</span>
+        <h2>تالارِ زنده در سکوت نفس می‌کشد…</h2>
+        <p>شعلهٔ مشعل‌ها، مه و جغد کاغذی پنهان بر ستون سنگی.</p>
       </section>
 
-      {/* Beat 2: Owl enters the opening golden Owl Door */}
+      {/* Beat 2: The golden Owl Door opens */}
       <section ref={gateRef} className="suho-whisper">
         <span className="suho-whisper__kicker">۰۲ / دروازهٔ جغد</span>
         <h2>دروازه گشوده می‌شود</h2>
-        <p>جغد پیشاپیش از میان دو بال طلایی عبور می‌کند.</p>
+        <p>یک گام دیگر تا ورود به جهانِ کاغذ و داستان‌ها.</p>
       </section>
 
-      {/* Beat 3: Paper metamorphosis into «جهانِ بین سطرها» */}
+      {/* Beat 3: Entering Paper World */}
       <section ref={towerRef} className="suho-whisper">
-        <span className="suho-whisper__kicker">۰۳ / دگردیسی کاغذی</span>
-        <h2>ورود به جهانِ بین سطرها</h2>
+        <span className="suho-whisper__kicker">۰۳ / گذار به کاغذ</span>
+        <h2>جهانِ بین سطرها</h2>
         <p>
           {news.length > 0
-            ? `${news.length} گزارش و روایت زنده در میان برگ‌های کاغذ در انتظار توست.`
-            : 'برگ‌های کاغذ از دیوارهای تالار اوج می‌گیرند — ادامه بده.'}
+            ? `${news.length} گزارش و روایت زنده در انتظار توست — ادامه بده.`
+            : 'صفحات کاغذی از دل تالار شکل می‌گیرند — ادامه بده.'}
         </p>
       </section>
     </div>

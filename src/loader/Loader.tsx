@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { useScrollStore } from '../scroll/store'
 
-const MIN_SHOW_MS = 750
+const MIN_SHOW_MS = 250
 
 const VORTEX_VERT = /* glsl */ `
   attribute vec2 aPos;

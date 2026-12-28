@@ -7,14 +7,14 @@ import { PUBLIC_NAV_CATEGORIES } from '../lib/editorial-sections'
 import { usePreferencesStore } from '../store/usePreferencesStore'
 
 const COMPANION_LABELS = {
-  full: 'جغد: فعال',
-  reduced: 'جغد: آرام',
-  off: 'جغد: خاموش',
+  full: 'پویایی: فعال',
+  reduced: 'پویایی: آرام',
+  off: 'پویایی: خاموش',
 } as const
 
 /**
  * Discreet persistent editorial header providing immediate access to all core sections,
- * search, Direct Reading Mode toggle, and Owl Companion motion preference.
+ * search, Direct Reading Mode toggle, and Living Environment motion preference.
  */
 export function EditorialNav({ showModeSwitch = true }: { showModeSwitch?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -82,8 +82,8 @@ export function EditorialNav({ showModeSwitch = true }: { showModeSwitch?: boole
               type="button"
               className={`enav__pill enav__pill--owl ${companionMode !== 'full' ? 'is-muted' : ''}`}
               onClick={cycleCompanionMode}
-              title="تنظیم رفتار انیمیشن جغد همراه (فعال / آرام / خاموش)"
-              aria-label={`تنظیم انیمیشن جغد همراه: وضعیت فعلی ${COMPANION_LABELS[companionMode]}`}
+              title="تنظیم پویایی و جزئیات متحرک محیط (فعال / آرام / خاموش)"
+              aria-label={`تنظیم پویایی محیط: وضعیت فعلی ${COMPANION_LABELS[companionMode]}`}
             >
               <Feather size={13} aria-hidden />
               <span>{COMPANION_LABELS[companionMode]}</span>

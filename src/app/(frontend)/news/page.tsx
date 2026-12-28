@@ -2,19 +2,10 @@ import Link from 'next/link'
 import { ArrowUpLeft, Clock, Search } from 'lucide-react'
 import { EditorialNav } from '../../../components/EditorialNav'
 import { searchPublishedPosts } from '../../../lib/cms'
-import { ZONE_META, type ContentFormat, type ZoneId } from '../../../lib/zones'
+import { PUBLIC_CATEGORY_RULES, type PublicCategoryKey } from '../../../lib/editorial-sections'
+import { ZONE_META } from '../../../lib/zones'
 
 export const dynamic = 'force-dynamic'
-
-const CAT_MAP: Record<string, { label: string; zone?: ZoneId; format?: ContentFormat }> = {
-  all: { label: 'همه مطالب' },
-  tech: { label: 'فناوری', zone: 'owl-tower' },
-  gaming: { label: 'گیمینگ', zone: 'explorers-camp' },
-  cinema: { label: 'سینما', zone: 'observatory' },
-  analysis: { label: 'تحلیل', format: 'deep-analysis' },
-  video: { label: 'ویدیو', format: 'video-feature' },
-  reviews: { label: 'بررسی محصولات', zone: 'artifact-vault' },
-}
 
 function formatFaDate(iso?: string | null): string {
   if (!iso) return ''
@@ -31,14 +22,16 @@ export default async function NewsArchivePage({
   searchParams: Promise<{ cat?: string; q?: string; page?: string }>
 }) {
   const sp = await searchParams
-  const catKey = sp.cat && CAT_MAP[sp.cat] ? sp.cat : 'all'
-  const catCfg = CAT_MAP[catKey]
+  const catKey: PublicCategoryKey =
+    sp.cat && sp.cat in PUBLIC_CATEGORY_RULES ? (sp.cat as PublicCategoryKey) : 'all'
+  const catCfg = PUBLIC_CATEGORY_RULES[catKey]
   const query = typeof sp.q === 'string' ? sp.q.trim() : ''
   const page = Math.max(1, Number(sp.page) || 1)
 
   const res = await searchPublishedPosts({
     zone: catCfg.zone,
     format: catCfg.format,
+    keywords: catCfg.keywords,
     query: query || undefined,
     limit: 12,
     page,
@@ -66,7 +59,7 @@ export default async function NewsArchivePage({
 
           <div className="direct-view__controls">
             <nav className="direct-view__tabs" aria-label="فیلتر دسته‌بندی آرشیو">
-              {Object.entries(CAT_MAP).map(([key, item]) => (
+              {Object.entries(PUBLIC_CATEGORY_RULES).map(([key, item]) => (
                 <Link
                   key={key}
                   href={key === 'all' ? '/news' : `/news?cat=${key}`}

@@ -105,12 +105,14 @@ export async function searchPublishedPosts({
   zone,
   query,
   format,
+  keywords,
   limit = 24,
   page = 1,
 }: {
   zone?: ZoneId
   query?: string
   format?: ContentFormat
+  keywords?: string[]
   limit?: number
   page?: number
 }): Promise<{ docs: EditorialPost[]; totalDocs: number; totalPages: number; page: number; dbError: boolean }> {
@@ -119,10 +121,21 @@ export async function searchPublishedPosts({
     const conditions: Where[] = [{ _status: { equals: 'published' } }]
     if (zone) conditions.push({ zone: { equals: zone } })
     if (format) conditions.push({ format: { equals: format } })
+    if (keywords && keywords.length > 0) {
+      const kwOr: Where[] = []
+      for (const rawKw of keywords) {
+        const kw = normalizePersianQuery(rawKw)
+        if (!kw) continue
+        kwOr.push({ title: { like: kw } }, { excerpt: { like: kw } }, { 'tags.tag': { like: kw } })
+      }
+      if (kwOr.length > 0) {
+        conditions.push({ or: kwOr })
+      }
+    }
     if (query && query.trim()) {
       const q = normalizePersianQuery(query)
       conditions.push({
-        or: [{ title: { like: q } }, { excerpt: { like: q } }],
+        or: [{ title: { like: q } }, { excerpt: { like: q } }, { 'tags.tag': { like: q } }],
       })
     }
     const res = await payload.find({
@@ -190,7 +203,8 @@ export async function getHomeEditorialBundle() {
 
   const settings = await getSiteSettings()
   const featured = posts.filter((p) => p.featured)
-  const paperWorldStories = (featured.length >= 3 ? featured : posts).slice(0, 3)
+  const nonFeatured = posts.filter((p) => !p.featured)
+  const paperWorldStories = [...featured, ...nonFeatured].slice(0, 12)
   const hotNews = posts.filter((p) => p.zone === 'owl-tower').slice(0, 6)
   const videoFeatures = posts
     .filter((p) => p.format === 'video-feature' || p.zone === 'explorers-camp')

@@ -40,8 +40,19 @@
 
 ---
 
-## ۳. تنظیمات سراسری موردنیاز از `SiteSettings` در فاز پنل آینده
+## ۳. تنظیمات سراسری موردنیاز از `SiteSettings` در فاز پنل آینده (Stage 1.5 Living World Contracts)
+
+تمامی کنترل‌های محیط زنده که در Stage 1.5 پیاده‌سازی شده‌اند برای مدیریت مستقیم در پنل مدیریت آینده (Payload CMS) طراحی شده‌اند:
 
 - `allowPublicIndexing` (`boolean`, پیش‌فرض `false` تا صدور مجوز لانچ) — کنترل‌کنندهٔ `X-Robots-Tag` و متا `robots` (بدون ترکیب اشتباه با `robots.txt Disallow: /`).
-- `defaultCompanionMotion` (`'full' | 'reduced' | 'off'`) — حالت پیش‌فرض جغد همراه (با حفظ حق انتخاب کاربر در `localStorage`).
+- `defaultEnvironmentMotion` (`'full' | 'reduced' | 'off'`) — حالت پیش‌فرض پویایی و جزئیات متحرک محیط (با حفظ انتخاب کاربر در `localStorage`).
+- `livingWorld.timeMode` (`'auto-tehran' | 'manual'`) و `livingWorld.manualTimePhase` (`DayPhase`) — انتخاب خودکار چرخهٔ واقعی طلوع و غروب تهران (`Asia/Tehran`) یا پیش‌نمایش دستی هر یک از ۱۰ فاز شبانه‌روز.
+- `livingWorld.seasonMode` (`'auto-persian' | 'manual'`) و `livingWorld.manualSeason` (`'spring' | 'summer' | 'autumn' | 'winter'`) — انتخاب فصل خودکار بر اساس تقویم شمسی یا پیش‌نمایش دستی.
+- `livingWorld.occasionMode` (`'auto' | 'none' | 'nowruz' | 'yalda' | 'christmas'`) — فعال‌سازی رویدادهای فصلی و مناسبتی.
+- `livingWorld.eventFrequencyMultiplier` (`number`, بازه `0.5..2.0`) — کنترل تراکم رویدادهای `EnvironmentalEventScheduler`.
+- `livingWorld.qualityPreset` (`'auto' | 'high' | 'balanced' | 'lite'`) — سطح کیفیت رندرینگ تطبیقی.
+- `environments[sectionId].artworkVariants` — مدیریت فایل‌های تصویرسازی روز، غروب، شب و فصل‌ها بدون تغییر کد.
+- `environments[sectionId].hiddenOwlAnchor` (`{ x, y, scale, visible }`) — تنظیم مختصات، مقیاس و نمایش جغد اوریگامی پنهان در هر محیط.
+- `paperWorld.storyBindings` — نگاشت صریح (`slot:astronaut`, `slot:city`, `slot:whale`) یا هوشمند معنایی مقالات به قالب‌های جهان کاغذی همراه با Fallback خنثی (`neutral-manuscript`).
 - `digitalbanStoreUrl` و `digitalbanCtaLabel` — لینک اختیاری و مستقل به فروشگاه دیجیتال‌بان در مقالات و فوتر.
+

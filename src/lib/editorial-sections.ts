@@ -14,20 +14,28 @@ export type SectionId =
 
 export type SelectionMode = 'manual' | 'auto' | 'mixed'
 
-export type PaperStoryTemplateId = 'astronaut-visor' | 'floating-city' | 'surreal-whale'
+export type PaperStoryTemplateId =
+  | 'astronaut-visor'
+  | 'floating-city'
+  | 'surreal-whale'
+  | 'neutral-manuscript'
 
 export interface PaperStoryComposition {
   slotKey: string
   templateId: PaperStoryTemplateId
   faTemplateName: string
-  sculptureSrc: string
+  sculptureSrc: string | null
   sculptureAlt: string
   /** Optional editorial accent halo color */
   accentHex: string
   /** Pin focal coordinates within the composition stage */
   pinLabel: string
+  /** How this post was matched to its artwork (explicit, semantic, or neutral fallback) */
+  matchReason: 'explicit' | 'semantic' | 'neutral-fallback'
   post: EditorialPost
 }
+
+export type PublicCategoryKey = 'all' | 'tech' | 'gaming' | 'cinema' | 'analysis' | 'video' | 'reviews'
 
 export interface EditorialSectionContract {
   id: SectionId
@@ -50,25 +58,25 @@ export interface EditorialSectionContract {
 export const EDITORIAL_SECTION_CONTRACTS: EditorialSectionContract[] = [
   {
     id: 'castle-entrance',
-    faName: 'بخش ۱ — قلعهٔ ورودی و راهنمای جغد',
+    faName: 'بخش ۱ — قلعهٔ زندهٔ ورودی و جغد پنهان',
     supportedFormats: ['article', 'deep-analysis'],
     defaultSelectionMode: 'auto',
     maxItems: 3,
     supportsScheduling: false,
-    desktopLayout: '3D WebGL depth-displaced castle + articulated Living Owl spline',
+    desktopLayout: 'Living illustration 3D WebGL castle with Tehran day/night & seasonal variants + stationary hidden origami owl',
     mobileLayout: 'Adaptive DPR WebGL castle + immediate direct-entry controls',
     emptyBehavior: 'Displays atmospheric entrance copy without invented counts',
     stage: 1,
   },
   {
     id: 'paper-world',
-    faName: 'بخش ۲ — جهانِ بین سطرها (جهان کاغذی)',
+    faName: 'بخش ۲ — جهانِ بین سطرها (تصویرسازی زندهٔ کاغذی)',
     supportedFormats: ['article', 'deep-analysis', 'gadget-review', 'video-feature'],
     defaultSelectionMode: 'mixed',
     maxItems: 3,
     supportsScheduling: true,
-    desktopLayout: 'Depth-layered manuscript cliffs + 3D crimson ribbon + Cobalt Origami Owl + 3 sculptural story templates',
-    mobileLayout: 'Layered cobalt stage + active sculptural story card + touch stepper',
+    desktopLayout: 'Cohesive day/night paper landscape + hidden Cobalt Origami Owl on crimson ribbon + living micro-animations + integrated manuscript headline',
+    mobileLayout: 'Responsive layered living paper scene + integrated manuscript editorial sheet + touch stepper',
     emptyBehavior: 'Shows honest empty-archive state with link to /news',
     stage: 1,
   },
@@ -103,7 +111,7 @@ export const EDITORIAL_SECTION_CONTRACTS: EditorialSectionContract[] = [
     defaultSelectionMode: 'mixed',
     maxItems: 6,
     supportsScheduling: true,
-    desktopLayout: 'Curated vintage CRT wall + pixel-art owl channel hopping',
+    desktopLayout: 'Curated vintage CRT wall + hidden origami owl on CRT + subtle analog animations',
     mobileLayout: 'Interactive CRT channel switcher + accessible article cards',
     emptyBehavior: 'Graceful standby screen message',
     stage: 3,
@@ -151,7 +159,7 @@ export const EDITORIAL_SECTION_CONTRACTS: EditorialSectionContract[] = [
     defaultSelectionMode: 'auto',
     maxItems: 24,
     supportsScheduling: false,
-    desktopLayout: 'Clustered interactive star map + luminous constellation owl',
+    desktopLayout: 'Clustered interactive star map + hidden owl on paper asteroid',
     mobileLayout: 'Lightweight constellation explorer + direct archive link',
     emptyBehavior: 'Direct link to /news archive',
     stage: 4,
@@ -170,60 +178,233 @@ export const EDITORIAL_SECTION_CONTRACTS: EditorialSectionContract[] = [
   },
 ]
 
-const PAPER_TEMPLATES: Omit<PaperStoryComposition, 'post'>[] = [
+interface PaperTemplateSpec {
+  slotKey: string
+  templateId: Exclude<PaperStoryTemplateId, 'neutral-manuscript'>
+  faTemplateName: string
+  sculptureSrc: string
+  sculptureAlt: string
+  accentHex: string
+  pinLabel: string
+  explicitTag: string
+  keywords: string[]
+}
+
+const PAPER_TEMPLATE_SPECS: PaperTemplateSpec[] = [
   {
-    slotKey: 'paper-world-slot-1',
+    slotKey: 'paper-world-astronaut',
     templateId: 'astronaut-visor',
     faTemplateName: 'فضانورد و بازتاب مریخ',
     sculptureSrc: '/assets/paper-world/astronaut.webp',
     sculptureAlt: 'مجسمهٔ کاغذی فضانورد با نقاب بازتابی بر فراز کوه‌های کاغذی',
     accentHex: '#e85d1a',
-    pinLabel: 'داستان اول',
+    pinLabel: 'فضا و فناوری پیشرفته',
+    explicitTag: 'slot:astronaut',
+    keywords: [
+      'فضا', 'مریخ', 'هوش مصنوعی', 'تراشه', 'پردازنده', 'علم', 'اپل', 'مک', 'اینتل', 'انودیا', 'کوانتوم',
+      'ai', 'space', 'mars', 'chip', 'm4', 'm5', 'neural', 'gpu', 'cpu',
+    ],
   },
   {
-    slotKey: 'paper-world-slot-2',
+    slotKey: 'paper-world-city',
     templateId: 'floating-city',
     faTemplateName: 'شهر معلق آینده',
     sculptureSrc: '/assets/paper-world/future-city.webp',
     sculptureAlt: 'جزیرهٔ شهری کاغذی معلق در آسمان آبی کبالت',
     accentHex: '#d61f18',
-    pinLabel: 'داستان دوم',
+    pinLabel: 'نوآوری و سخت‌افزار',
+    explicitTag: 'slot:city',
+    keywords: [
+      'شهر', 'آینده', 'نوآوری', 'نمایشگر', 'موبایل', 'لپ‌تاپ', 'هدفون', 'ساعت', 'گجت', 'سخت‌افزار', 'فناوری',
+      'oled', 'qd-oled', 'display', 'hardware', 'gadget', 'laptop', 'phone', 'audio', 'watch',
+    ],
   },
   {
-    slotKey: 'paper-world-slot-3',
+    slotKey: 'paper-world-whale',
     templateId: 'surreal-whale',
     faTemplateName: 'نهنگ کاغذی و پرندگان اوریگامی',
     sculptureSrc: '/assets/paper-world/flying-whale.webp',
     sculptureAlt: 'نهنگ کاغذی حکاکی‌شده در حال پرواز میان پرندگان اوریگامی',
     accentHex: '#3b82f6',
-    pinLabel: 'داستان سوم',
+    pinLabel: 'سینما، گیمینگ و داستان',
+    explicitTag: 'slot:whale',
+    keywords: [
+      'سینما', 'فیلم', 'سریال', 'بازی', 'گیم', 'گیمینگ', 'کنسول', 'دستی', 'داستان', 'انیمیشن', 'تخیلی', 'نهنگ',
+      'cinema', 'film', 'movie', 'game', 'gaming', 'console', 'handheld', 'sci-fi', 'scifi', 'dune',
+    ],
   },
 ]
 
+const NEUTRAL_TEMPLATE: Omit<PaperStoryComposition, 'post' | 'slotKey' | 'matchReason'> = {
+  templateId: 'neutral-manuscript',
+  faTemplateName: 'صفحهٔ تحریریه بان‌لاگ',
+  sculptureSrc: null,
+  sculptureAlt: 'برگهٔ دست‌نویس تحریریه بان‌لاگ',
+  accentHex: '#1d4ed8',
+  pinLabel: 'روایت تحریریه',
+}
+
+function normalizeForMatch(text: string): string {
+  return text.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+}
+
+function scorePostForTemplate(post: EditorialPost, spec: PaperTemplateSpec): { explicit: boolean; score: number } {
+  const tags = (post.tags ?? []).map(normalizeForMatch)
+  if (tags.includes(spec.explicitTag)) {
+    return { explicit: true, score: 100 }
+  }
+  const haystack = normalizeForMatch(`${post.title} ${post.excerpt ?? ''} ${tags.join(' ')}`)
+  let score = 0
+  for (const kw of spec.keywords) {
+    if (haystack.includes(normalizeForMatch(kw))) {
+      score += 10
+    }
+  }
+  if (spec.templateId === 'surreal-whale' && post.zone === 'observatory') score += 4
+  if (spec.templateId === 'floating-city' && (post.zone === 'artifact-vault' || post.zone === 'explorers-camp')) score += 3
+  if (spec.templateId === 'astronaut-visor' && post.format === 'deep-analysis') score += 3
+  return { explicit: false, score }
+}
+
 /**
- * Binds real CMS posts into reusable sculptural Paper World story templates.
- * Never fabricates posts when the CMS returns an empty set.
+ * Semantic + explicit editorial artwork mapper for Section 02 («جهانِ بین سطرها»).
+ * Never blindly assigns unrelated articles to thematic illustrations based solely on array index.
+ * Unmatched articles receive the clean `neutral-manuscript` editorial template.
  */
 export function resolvePaperWorldCompositions(posts: EditorialPost[]): PaperStoryComposition[] {
-  return posts.slice(0, PAPER_TEMPLATES.length).map((post, idx) => ({
-    ...PAPER_TEMPLATES[idx],
-    post,
-  }))
+  if (!posts.length) return []
+  const candidates = posts.slice(0, 12)
+  const usedPostIds = new Set<string>()
+  const usedTemplates = new Set<string>()
+  const result: PaperStoryComposition[] = []
+
+  // Pass 1: Explicit CMS tag overrides (`slot:astronaut`, `slot:city`, `slot:whale`)
+  for (const spec of PAPER_TEMPLATE_SPECS) {
+    const match = candidates.find(
+      (p) => !usedPostIds.has(String(p.id)) && scorePostForTemplate(p, spec).explicit,
+    )
+    if (match) {
+      usedPostIds.add(String(match.id))
+      usedTemplates.add(spec.templateId)
+      result.push({
+        slotKey: spec.slotKey,
+        templateId: spec.templateId,
+        faTemplateName: spec.faTemplateName,
+        sculptureSrc: spec.sculptureSrc,
+        sculptureAlt: spec.sculptureAlt,
+        accentHex: spec.accentHex,
+        pinLabel: spec.pinLabel,
+        matchReason: 'explicit',
+        post: match,
+      })
+    }
+  }
+
+  // Pass 2: Semantic compatibility scoring (requires positive keyword/topic score >= 10)
+  for (const spec of PAPER_TEMPLATE_SPECS) {
+    if (usedTemplates.has(spec.templateId)) continue
+    let bestPost: EditorialPost | null = null
+    let bestScore = 0
+    for (const p of candidates) {
+      if (usedPostIds.has(String(p.id))) continue
+      const { score } = scorePostForTemplate(p, spec)
+      if (score >= 10 && score > bestScore) {
+        bestScore = score
+        bestPost = p
+      }
+    }
+    if (bestPost) {
+      usedPostIds.add(String(bestPost.id))
+      usedTemplates.add(spec.templateId)
+      result.push({
+        slotKey: spec.slotKey,
+        templateId: spec.templateId,
+        faTemplateName: spec.faTemplateName,
+        sculptureSrc: spec.sculptureSrc,
+        sculptureAlt: spec.sculptureAlt,
+        accentHex: spec.accentHex,
+        pinLabel: spec.pinLabel,
+        matchReason: 'semantic',
+        post: bestPost,
+      })
+    }
+  }
+
+  // Pass 3: Neutral manuscript fallback for remaining featured slots (up to 3 total)
+  for (const p of candidates) {
+    if (result.length >= 3) break
+    if (usedPostIds.has(String(p.id))) continue
+    usedPostIds.add(String(p.id))
+    result.push({
+      slotKey: `paper-world-neutral-${result.length + 1}`,
+      ...NEUTRAL_TEMPLATE,
+      matchReason: 'neutral-fallback',
+      post: p,
+    })
+  }
+
+  return result.slice(0, 3)
+}
+
+/**
+ * Semantic category filter definitions for public archive & navigation.
+ * Separates editorial taxonomy (tech, gaming, cinema, analysis, video, reviews)
+ * from visual homepage zones.
+ */
+export const PUBLIC_CATEGORY_RULES: Record<
+  PublicCategoryKey,
+  {
+    label: string
+    href: string
+    zone?: ZoneId
+    format?: ContentFormat
+    keywords?: string[]
+  }
+> = {
+  all: { label: 'همه مطالب', href: '/news' },
+  tech: {
+    label: 'فناوری',
+    href: '/news?cat=tech',
+    keywords: ['فناوری', 'اپل', 'موبایل', 'تراشه', 'پردازنده', 'هوش مصنوعی', 'oled', 'نمایشگر', 'لپ‌تاپ', 'سخت‌افزار', 'مک'],
+  },
+  gaming: {
+    label: 'گیمینگ',
+    href: '/news?cat=gaming',
+    keywords: ['بازی', 'گیم', 'گیمینگ', 'کنسول', 'پلی‌استیشن', 'ایکس‌باکس', 'نینتندو', 'دستی', 'steam', 'handheld'],
+  },
+  cinema: {
+    label: 'سینما',
+    href: '/news?cat=cinema',
+    keywords: ['سینما', 'فیلم', 'سریال', 'کارگردان', 'انیمیشن', 'تریلر', 'علمی‌تخیلی', 'نقد فیلم'],
+  },
+  analysis: {
+    label: 'تحلیل',
+    href: '/news?cat=analysis',
+    format: 'deep-analysis',
+  },
+  video: {
+    label: 'ویدیو',
+    href: '/news?cat=video',
+    format: 'video-feature',
+  },
+  reviews: {
+    label: 'بررسی محصولات',
+    href: '/news?cat=reviews',
+    format: 'gadget-review',
+  },
 }
 
 export const PUBLIC_NAV_CATEGORIES: {
   key: string
   label: string
   href: string
-  zone?: ZoneId
-  format?: ContentFormat
 }[] = [
   { key: 'home', label: 'خانه', href: '/' },
   { key: 'latest', label: 'تازه‌ها', href: '/news' },
-  { key: 'tech', label: 'فناوری', href: '/news?cat=tech', zone: 'owl-tower' },
-  { key: 'gaming', label: 'گیمینگ', href: '/news?cat=gaming', zone: 'explorers-camp' },
-  { key: 'cinema', label: 'سینما', href: '/news?cat=cinema', zone: 'observatory' },
-  { key: 'analysis', label: 'تحلیل', href: '/news?cat=analysis', format: 'deep-analysis' },
-  { key: 'video', label: 'ویدیو', href: '/news?cat=video', format: 'video-feature' },
+  { key: 'tech', label: 'فناوری', href: '/news?cat=tech' },
+  { key: 'gaming', label: 'گیمینگ', href: '/news?cat=gaming' },
+  { key: 'cinema', label: 'سینما', href: '/news?cat=cinema' },
+  { key: 'analysis', label: 'تحلیل', href: '/news?cat=analysis' },
+  { key: 'video', label: 'ویدیو', href: '/news?cat=video' },
   { key: 'archive', label: 'آرشیو', href: '/news?sort=all' },
 ]

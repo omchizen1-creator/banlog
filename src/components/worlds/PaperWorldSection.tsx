@@ -1,29 +1,31 @@
 'use client'
 
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, ArrowUpLeft } from 'lucide-react'
+import { ArrowUpLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { EditorialPost } from '../../lib/zones'
 import { ZONE_META } from '../../lib/zones'
 import { resolvePaperWorldCompositions } from '../../lib/editorial-sections'
+import {
+  EnvironmentalEventScheduler,
+  PAPER_WORLD_EVENT_DEFS,
+  type ActiveEnvironmentalEvent,
+} from '../../lib/living-world/eventScheduler'
 import { usePreferencesStore } from '../../store/usePreferencesStore'
-
-const PaperWorldCanvas = dynamic(
-  () => import('./PaperWorldCanvas').then((m) => m.PaperWorldCanvas),
-  { ssr: false },
-)
 
 /**
  * Section 02 — «جهانِ بین سطرها» (The World Between the Lines)
  *
- * Interactive depth-aware paper-engineering universe derived from the approved art direction:
- * - Rich cobalt-ultramarine sky & bold sculptural Persian display title
- * - Multi-plane layered Persian manuscript paper cliffs & canyon depth parallax
- * - 3D woven crimson bookmark ribbon + living folded Cobalt-Blue Origami Owl (`PaperWorldCanvas`)
- * - Reusable CMS-driven sculptural editorial compositions (Astronaut visor, Floating City, Flying Whale)
- * - Signature visor/iris expansion transition into real `/news/[slug]` article pages with graceful fallback
+ * Living-Illustration Architecture (Stage 1.5):
+ * - Cohesive wallpaper-grade day & night master illustrations (`world-day.webp` / `world-night.webp`)
+ *   cross-faded smoothly according to real Tehran solar time (`solar.paperNightBlend`)
+ * - Approved official Cobalt-Blue Origami Owl (`/assets/owl/origami-owl.webp`) standing stationary
+ *   on the woven crimson bookmark ribbon with grounded contact shadow & solar lighting response
+ * - Restrained, physically anchored micro-animations coordinated by `EnvironmentalEventScheduler`:
+ *   gliding paper whale, tiny folded origami birds, floating paper city with miniature train & glowing
+ *   windows, astronaut visor light glint, drifting loose pages, paper-corner lift & ribbon light breeze
+ * - Real accessible DOM editorial headline integrated organically onto the open manuscript page surface
  */
 export function PaperWorldSection({
   stories,
@@ -35,19 +37,23 @@ export function PaperWorldSection({
   const router = useRouter()
   const sectionRef = useRef<HTMLElement>(null)
   const [inView, setInView] = useState(false)
-  const [parallax, setParallax] = useState({ x: 0, y: 0, scroll: 0 })
+  const [activeEvents, setActiveEvents] = useState<ActiveEnvironmentalEvent[]>([])
   const [irisTransition, setIrisTransition] = useState<{ active: boolean; accent: string; title: string } | null>(null)
 
   const focusedStoryIndex = usePreferencesStore((s) => s.focusedStoryIndex)
   const setFocusedStoryIndex = usePreferencesStore((s) => s.setFocusedStoryIndex)
-  const setCuriousTarget = usePreferencesStore((s) => s.setCuriousTarget)
   const companionMode = usePreferencesStore((s) => s.companionMode)
+  const solar = usePreferencesStore((s) => s.solar)
 
   const compositions = useMemo(() => resolvePaperWorldCompositions(stories), [stories])
   const safeIndex = compositions.length > 0 ? focusedStoryIndex % compositions.length : 0
   const activeStory = compositions[safeIndex] ?? null
 
-  // Coordinated lifecycle: only run WebGL & parallax listeners while Section 02 is near the viewport
+  const astronautIdx = compositions.findIndex((c) => c.templateId === 'astronaut-visor')
+  const cityIdx = compositions.findIndex((c) => c.templateId === 'floating-city')
+  const whaleIdx = compositions.findIndex((c) => c.templateId === 'surreal-whale')
+
+  // Track section visibility so living micro-animations pause cleanly when offscreen
   useEffect(() => {
     const el = sectionRef.current
     if (!el) return
@@ -55,41 +61,41 @@ export function PaperWorldSection({
       (entries) => {
         setInView(entries.some((e) => e.isIntersecting))
       },
-      { rootMargin: '240px 0px' },
+      { rootMargin: '220px 0px' },
     )
     io.observe(el)
     return () => io.disconnect()
   }, [])
 
-  // Depth-aware scroll separation (disabled under reduced motion)
+  // Centralized EnvironmentalEventScheduler for natural, non-looping Paper World events
   useEffect(() => {
-    if (!inView || companionMode === 'reduced') return
-    let raf = 0
-    const onScroll = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const el = sectionRef.current
-        if (!el) return
-        const rect = el.getBoundingClientRect()
-        const norm = Math.max(-1, Math.min(1, -rect.top / Math.max(1, window.innerHeight)))
-        setParallax((prev) => ({ ...prev, scroll: norm }))
-      })
+    const scheduler = new EnvironmentalEventScheduler(PAPER_WORLD_EVENT_DEFS)
+    scheduler.setBudget(companionMode)
+    const unsub = scheduler.subscribe((events) => setActiveEvents(events))
+
+    const syncVisibility = () => {
+      if (inView && !document.hidden && companionMode !== 'off') {
+        scheduler.start()
+      } else {
+        scheduler.stop()
+      }
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
+
+    syncVisibility()
+    document.addEventListener('visibilitychange', syncVisibility)
     return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('visibilitychange', syncVisibility)
+      unsub()
+      scheduler.stop()
     }
   }, [inView, companionMode])
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (companionMode === 'reduced') return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1
-    setParallax((prev) => ({ ...prev, x: nx, y: ny }))
-  }
+  const hasEvent = (type: ActiveEnvironmentalEvent['type']) =>
+    activeEvents.some((ev) => ev.type === type)
+
+  const motionPaused = !inView || companionMode === 'off'
+  const motionReduced = companionMode === 'reduced'
+  const nightBlend = solar.paperNightBlend
 
   const stepStory = (delta: number) => {
     if (compositions.length === 0) return
@@ -103,30 +109,25 @@ export function PaperWorldSection({
     accent: string,
     title: string,
   ) => {
-    // Allow standard browser behavior on modifier clicks or reduced-motion preference
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || companionMode === 'reduced') {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || companionMode !== 'full') {
       return
     }
     e.preventDefault()
     setIrisTransition({ active: true, accent, title })
     window.setTimeout(() => {
       router.push(`/news/${slug}`)
-    }, 460)
+    }, 420)
   }
-
-  const px = companionMode === 'reduced' ? 0 : parallax.x
-  const py = companionMode === 'reduced' ? 0 : parallax.y
-  const ps = companionMode === 'reduced' ? 0 : parallax.scroll
 
   return (
     <section
       id="paper-world"
       ref={sectionRef}
-      className="pw-section"
+      className={`pw-section ${motionPaused ? 'is-paused' : ''} ${motionReduced ? 'is-reduced' : ''}`}
       data-universe-theme="dark"
       data-section-label="جهانِ بین سطرها"
+      data-solar-phase={solar.phase}
       aria-label="جهانِ بین سطرها — فصل کاغذی بان‌لاگ"
-      onPointerMove={handlePointerMove}
     >
       {/* Signature visor/iris story-entry transition overlay */}
       {irisTransition?.active && (
@@ -140,13 +141,163 @@ export function PaperWorldSection({
         </div>
       )}
 
-      {/* Layer 0: Rich Cobalt-Ultramarine Editorial Sky + Paper-Fold Transition Seam */}
-      <div className="pw-sky" aria-hidden />
-      <div className="pw-paper-veil" aria-hidden />
+      {/* Layer 0: Cohesive Wallpaper-Grade Day & Night Paper-World Master Artwork */}
+      <div className="pw-stage" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/paper-world/world-day.webp"
+          alt=""
+          className="pw-master-art pw-master-art--day"
+          loading="eager"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/paper-world/world-night.webp"
+          alt=""
+          className="pw-master-art pw-master-art--night"
+          style={{ opacity: nightBlend }}
+          loading="eager"
+        />
 
-      {/* Main Display Title (sculptural Persian typography anchored top-right) */}
+        {/* Atmospheric seam blending smoothly from the Castle into the Paper World */}
+        <div className="pw-paper-veil" />
+
+        {/* Subtle drifting high-altitude paper clouds & sunlit dust */}
+        <div className="pw-clouds" style={{ opacity: Math.max(0.18, 0.55 - nightBlend * 0.32) }} />
+        <div className="pw-dust-layer" />
+
+        {/* Subtle Mars Visor Glint anchored directly onto the Astronaut's visor */}
+        <div className={`pw-visor-glint ${hasEvent('paper-visor-glint') ? 'is-active' : ''}`} />
+
+        {/* Subtle Ribbon Breeze Shimmer anchored along the foreground crimson ribbon */}
+        <div className="pw-ribbon-shimmer" />
+
+        {/* Loose Manuscript Pages drifting occasionally through the air */}
+        <div className={`pw-loose-pages ${hasEvent('paper-loose-page') ? 'is-active' : ''}`}>
+          <span className="pw-loose-page pw-loose-page--1" />
+          <span className="pw-loose-page pw-loose-page--2" />
+        </div>
+
+        {/* Tiny Folded Origami Birds soaring gently in the distant sky */}
+        <div className={`pw-origami-birds ${hasEvent('paper-distant-flock') ? 'is-flock' : ''}`}>
+          <svg viewBox="0 0 60 32" className="pw-bird pw-bird--1">
+            <path d="M2 18 L24 12 L30 2 L36 13 L58 16 L34 20 L30 30 L26 20 Z" fill="#f4ead5" opacity="0.88" />
+          </svg>
+          <svg viewBox="0 0 60 32" className="pw-bird pw-bird--2">
+            <path d="M2 18 L24 12 L30 2 L36 13 L58 16 L34 20 L30 30 L26 20 Z" fill="#efe1c5" opacity="0.74" />
+          </svg>
+          <svg viewBox="0 0 60 32" className="pw-bird pw-bird--3">
+            <path d="M2 18 L24 12 L30 2 L36 13 L58 16 L34 20 L30 30 L26 20 Z" fill="#e6d5b2" opacity="0.68" />
+          </svg>
+        </div>
+
+        {/* Giant Engraved Paper Whale gliding slowly across the upper-left sky */}
+        <div
+          className={`pw-living-whale ${whaleIdx >= 0 && safeIndex === whaleIdx ? 'is-focused' : ''}`}
+          style={{ filter: nightBlend > 0.45 ? 'brightness(0.76) saturate(0.92)' : 'none' }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/paper-world/flying-whale.webp"
+            alt=""
+            className="pw-living-whale__img"
+            loading="eager"
+          />
+        </div>
+
+        {/* Floating Brutalist Paper City in the mid-right sky with miniature train & glowing windows */}
+        <div
+          className={`pw-living-city ${cityIdx >= 0 && safeIndex === cityIdx ? 'is-focused' : ''}`}
+          style={{ filter: nightBlend > 0.45 ? 'brightness(0.78) contrast(1.06)' : 'none' }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/paper-world/future-city.webp"
+            alt=""
+            className="pw-living-city__img"
+            loading="eager"
+          />
+          {/* Miniature illuminated train traversing the city's viaduct */}
+          <div className={`pw-city-train ${hasEvent('paper-train-pass') ? 'is-passing' : ''}`}>
+            <span className="pw-city-train__car" />
+            <span className="pw-city-train__car" />
+            <span className="pw-city-train__car" />
+          </div>
+          {/* Tiny warm illuminated windows */}
+          <div
+            className={`pw-city-windows ${hasEvent('paper-city-window-glow') || nightBlend > 0.45 ? 'is-lit' : ''}`}
+          >
+            <i style={{ left: '34%', top: '36%' }} />
+            <i style={{ left: '42%', top: '42%' }} />
+            <i style={{ left: '53%', top: '34%' }} />
+            <i style={{ left: '60%', top: '45%' }} />
+            <i style={{ left: '47%', top: '52%' }} />
+          </div>
+        </div>
+
+        {/* Approved Official Cobalt-Blue Origami Owl perched naturally on the woven crimson ribbon */}
+        <figure
+          className="pw-ribbon-owl"
+          data-testid="paper-world-origami-owl"
+          aria-label="جغد اوریگامی آبی کبالت بان‌لاگ نشسته روی ربان سرخ"
+        >
+          <span className="pw-ribbon-owl__ambient-shadow" />
+          <span className="pw-ribbon-owl__contact-shadow" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/owl/origami-owl.webp"
+            alt="جغد اوریگامی آبی کبالت بان‌لاگ"
+            className="pw-ribbon-owl__img"
+            style={{ filter: solar.owlTintCss }}
+            loading="eager"
+          />
+        </figure>
+      </div>
+
+      {/* Interactive Story Anchor Pins over the Artwork (Accessible Buttons) */}
+      {compositions.length > 0 && (
+        <div className="pw-anchors" aria-label="انتخاب داستان‌های جهان کاغذی">
+          {astronautIdx >= 0 && (
+            <button
+              type="button"
+              className={`pw-anchor pw-anchor--astronaut ${safeIndex === astronautIdx ? 'is-focused' : ''}`}
+              onClick={() => setFocusedStoryIndex(astronautIdx)}
+              aria-label={`انتخاب داستان فضانورد: ${compositions[astronautIdx].post.title}`}
+            >
+              <span className="pw-pin-dot" />
+              <span className="pw-pin-tag">{compositions[astronautIdx].pinLabel}</span>
+            </button>
+          )}
+          {cityIdx >= 0 && (
+            <button
+              type="button"
+              className={`pw-anchor pw-anchor--city ${safeIndex === cityIdx ? 'is-focused' : ''}`}
+              onClick={() => setFocusedStoryIndex(cityIdx)}
+              aria-label={`انتخاب داستان شهر معلق: ${compositions[cityIdx].post.title}`}
+            >
+              <span className="pw-pin-dot" />
+              <span className="pw-pin-tag">{compositions[cityIdx].pinLabel}</span>
+            </button>
+          )}
+          {whaleIdx >= 0 && (
+            <button
+              type="button"
+              className={`pw-anchor pw-anchor--whale ${safeIndex === whaleIdx ? 'is-focused' : ''}`}
+              onClick={() => setFocusedStoryIndex(whaleIdx)}
+              aria-label={`انتخاب داستان نهنگ کاغذی: ${compositions[whaleIdx].post.title}`}
+            >
+              <span className="pw-pin-dot" />
+              <span className="pw-pin-tag">{compositions[whaleIdx].pinLabel}</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Main Sculptural Persian Display Title anchored cleanly in the upper-right sky */}
       <header className="pw-header">
-        <span className="pw-kicker">فصل ۰۲ · روایت‌های برگزیده</span>
+        <span className="pw-kicker" suppressHydrationWarning>
+          فصل ۰۲ · روایت‌های برگزیده · {solar.faLabel}
+        </span>
         <h2 className="pw-title">
           جهانِ بین
           <br />
@@ -157,123 +308,25 @@ export function PaperWorldSection({
         </p>
       </header>
 
-      {/* Layer 1: Sculptural Paper-Craft Editorial Setpieces (Reusable CMS-bound compositions) */}
-      {compositions.length > 0 && (
-        <div className="pw-sculptures" aria-label="چیدمان مجسمه‌های کاغذی داستان‌ها">
-          {/* Setpiece 3 (Upper-Left Sky): Engraved Paper Flying Whale */}
-          {compositions[2] && (
-            <button
-              type="button"
-              className={`pw-sculpture pw-sculpture--whale ${safeIndex === 2 ? 'is-focused' : ''}`}
-              style={{
-                transform: `translate3d(${px * -16}px, ${py * -10 + ps * -18}px, 0)`,
-              }}
-              onClick={() => setFocusedStoryIndex(2)}
-              onMouseEnter={() => setCuriousTarget({ active: true, nx: -0.75, ny: 0.45, label: compositions[2].post.title })}
-              onMouseLeave={() => setCuriousTarget({ active: false, nx: 0, ny: 0 })}
-              aria-label={`انتخاب داستان سوم: ${compositions[2].post.title}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={compositions[2].sculptureSrc} alt={compositions[2].sculptureAlt} loading="eager" />
-              <span className="pw-pin pw-pin--whale">
-                <i className="pw-pin-dot" />
-                <span className="pw-pin-tag">{compositions[2].post.title.slice(0, 34)}…</span>
-              </span>
-            </button>
-          )}
-
-          {/* Setpiece 1 (Center-Left Monumental): Manuscript Paper Astronaut + Reflective Mars Visor */}
-          {compositions[0] && (
-            <button
-              type="button"
-              className={`pw-sculpture pw-sculpture--astronaut ${safeIndex === 0 ? 'is-focused' : ''}`}
-              style={{
-                transform: `translate3d(${px * -9}px, ${py * -7 + ps * 14}px, 0)`,
-              }}
-              onClick={() => setFocusedStoryIndex(0)}
-              onMouseEnter={() => setCuriousTarget({ active: true, nx: -0.35, ny: 0.2, label: compositions[0].post.title })}
-              onMouseLeave={() => setCuriousTarget({ active: false, nx: 0, ny: 0 })}
-              aria-label={`انتخاب داستان اول: ${compositions[0].post.title}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={compositions[0].sculptureSrc} alt={compositions[0].sculptureAlt} loading="eager" />
-              <span className="pw-visor-pin" aria-hidden>
-                <i className="pw-pin-dot" />
-              </span>
-            </button>
-          )}
-
-          {/* Setpiece 2 (Right-Mid Sky): Floating Brutalist Paper Future City */}
-          {compositions[1] && (
-            <button
-              type="button"
-              className={`pw-sculpture pw-sculpture--city ${safeIndex === 1 ? 'is-focused' : ''}`}
-              style={{
-                transform: `translate3d(${px * 15}px, ${py * -11 + ps * -14}px, 0)`,
-              }}
-              onClick={() => setFocusedStoryIndex(1)}
-              onMouseEnter={() => setCuriousTarget({ active: true, nx: 0.65, ny: 0.25, label: compositions[1].post.title })}
-              onMouseLeave={() => setCuriousTarget({ active: false, nx: 0, ny: 0 })}
-              aria-label={`انتخاب داستان دوم: ${compositions[1].post.title}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={compositions[1].sculptureSrc} alt={compositions[1].sculptureAlt} loading="eager" />
-              <span className="pw-pin pw-pin--city">
-                <i className="pw-pin-dot" />
-                <span className="pw-pin-tag">{compositions[1].post.title.slice(0, 32)}…</span>
-              </span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Layer 2: Depth-Separated Persian Manuscript Paper Cliffs & Book-Page Canyon */}
-      <div
-        className="pw-cliffs pw-cliffs--far"
-        style={{ transform: `translate3d(${px * -6}px, ${ps * 12}px, 0)` }}
-        aria-hidden
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/paper-world/manuscript-cliffs.webp" alt="" />
-      </div>
-      <div
-        className="pw-cliffs pw-cliffs--near"
-        style={{ transform: `translate3d(${px * 12}px, ${ps * -18}px, 0)` }}
-        aria-hidden
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/paper-world/manuscript-cliffs.webp" alt="" />
-      </div>
-
-      {/* Layer 3: Interactive 3D Crimson Bookmark Ribbon + Living Cobalt Origami Owl */}
-      <PaperWorldCanvas active={inView} />
-
-      {/* Layer 4: Real Accessible Torn-Paper Editorial Story Card (bound live to CMS post) */}
+      {/* Organic Integrated Editorial Sheet sitting directly on the open cream manuscript page */}
       <div className="pw-foreground">
         {activeStory ? (
           <article
-            className="pw-story-card"
-            onMouseEnter={() =>
-              setCuriousTarget({
-                active: true,
-                nx: safeIndex === 1 ? 0.55 : -0.4,
-                ny: -0.1,
-                label: activeStory.post.title,
-              })
-            }
-            onMouseLeave={() => setCuriousTarget({ active: false, nx: 0, ny: 0 })}
+            className={`pw-manuscript-sheet ${hasEvent('paper-corner-lift') ? 'is-corner-lifted' : ''}`}
+            data-template={activeStory.templateId}
+            data-match-reason={activeStory.matchReason}
           >
-            <div className="pw-story-card__meta">
-              <span className="pw-story-card__zone">
+            <div className="pw-manuscript-sheet__meta">
+              <span className="pw-manuscript-sheet__zone">
                 {ZONE_META[activeStory.post.zone]?.faShort ?? 'برگزیده'}
               </span>
-              <span className="pw-story-card__dot">•</span>
+              <span className="pw-manuscript-sheet__dot">•</span>
               <span>{activeStory.post.readingTime ?? 5} دقیقه مطالعه</span>
-              <span className="pw-story-card__dot">•</span>
+              <span className="pw-manuscript-sheet__dot">•</span>
               <span>{activeStory.post.authorName || 'تحریریه بان‌لاگ'}</span>
             </div>
 
-            <h3 className="pw-story-card__title">
+            <h3 className="pw-manuscript-sheet__title">
               <Link
                 href={`/news/${activeStory.post.slug}`}
                 onClick={(e) =>
@@ -285,10 +338,10 @@ export function PaperWorldSection({
             </h3>
 
             {activeStory.post.excerpt && (
-              <p className="pw-story-card__excerpt">{activeStory.post.excerpt}</p>
+              <p className="pw-manuscript-sheet__excerpt">{activeStory.post.excerpt}</p>
             )}
 
-            <div className="pw-story-card__actions">
+            <div className="pw-manuscript-sheet__actions">
               <Link
                 href={`/news/${activeStory.post.slug}`}
                 className="pw-read-cta"
@@ -305,11 +358,11 @@ export function PaperWorldSection({
             </div>
           </article>
         ) : (
-          <div className="pw-story-card pw-story-card--empty" role="status">
-            <h3 className="pw-story-card__title">
+          <div className="pw-manuscript-sheet pw-manuscript-sheet--empty" role="status">
+            <h3 className="pw-manuscript-sheet__title">
               {dbError ? 'خطا در دریافت مطالب از پایگاه‌داده' : 'هنوز مطلب منتشرشده‌ای در این بخش ثبت نشده است'}
             </h3>
-            <p className="pw-story-card__excerpt">
+            <p className="pw-manuscript-sheet__excerpt">
               بان‌لاگ هرگز مطالب ساختگی یا نمایشی را جایگزین خطای پایگاه‌داده نمی‌کند.
             </p>
             <Link href="/news" className="pw-read-cta">
@@ -319,7 +372,7 @@ export function PaperWorldSection({
           </div>
         )}
 
-        {/* Bottom-Left Story Stepper (`01 — 03`) matching approved art direction */}
+        {/* Bottom-Left Story Stepper (`01 — 03`) positioned clearly above BottomDock */}
         {compositions.length > 1 && (
           <div className="pw-stepper" role="region" aria-label="جابه‌جایی میان داستان‌های جهان کاغذی">
             <button
