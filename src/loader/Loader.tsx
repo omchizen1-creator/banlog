@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useProgress } from '@react-three/drei'
 import { useScrollStore } from '../scroll/store'
 
-const MIN_SHOW_MS = 1400
+const MIN_SHOW_MS = 750
 
 const VORTEX_VERT = /* glsl */ `
   attribute vec2 aPos;
@@ -108,7 +108,14 @@ export function Loader() {
     mountedAt.current = Date.now()
     const qs = new URLSearchParams(window.location.search)
     const hold = qs.has('loader')
-    const skip = qs.has('p') && !hold
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let visited = false
+    try {
+      visited = window.sessionStorage.getItem('banlog-visited-castle') === '1'
+    } catch {
+      visited = false
+    }
+    const skip = (qs.has('p') || qs.get('mode') === 'direct' || reduced || visited) && !hold
     if (hold) {
       shown.current = 64
       queueMicrotask(() => {

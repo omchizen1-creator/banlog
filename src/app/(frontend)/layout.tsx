@@ -1,9 +1,16 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { Vazirmatn } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const vazir = Vazirmatn({ subsets: ['arabic', 'latin'], variable: '--font-vazir', display: 'swap' })
+const vazir = localFont({
+  src: [
+    { path: './fonts/vazirmatn-arabic.woff2', weight: '100 900', style: 'normal' },
+    { path: './fonts/vazirmatn-latin.woff2', weight: '100 900', style: 'normal' },
+  ],
+  variable: '--font-vazir',
+  display: 'swap',
+})
 
 const allowPublicIndexing = process.env.BANLOG_ALLOW_PUBLIC_INDEXING === 'true'
 

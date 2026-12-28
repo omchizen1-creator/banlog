@@ -3,24 +3,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { BEATS, WHITEOUT_WINDOW } from '../experience/scene.config'
 import { useScrollStore } from '../scroll/store'
+import { usePreferencesStore } from '../store/usePreferencesStore'
 
 export type NewsItem = { id: string | number; title: string; slug: string; excerpt?: string | null; publishedAt?: string | null }
 
 const FADE = 0.032
-const ROTATING_WORDS = ['تکنولوژی', 'گیمینگ', 'سینما', 'بررسی گجت'] as const
+const ROTATING_WORDS = ['فناوری', 'گیمینگ', 'سینما', 'هوش مصنوعی', 'تحلیل'] as const
 
 function beatOpacity(p: number, [a, b]: readonly [number, number]) {
-  const inn = Math.min(1, Math.max(0, (p - a) / FADE))
+  const inn = a <= 0 ? 1 : Math.min(1, Math.max(0, (p - a) / FADE))
   const out = Math.min(1, Math.max(0, (b - p) / FADE))
   return Math.min(inn, out)
 }
 
 /**
- * Exact 1:1 Suho Hero HUD (`docs/suho-reference/03_hero_000.png`):
- * - Zero boxes or glass cards over the 3D sanctuary
- * - Side-aligned minimal Persian display stack with rotating italic keyword
- * - Opposite-edge vertical rotated studio credit
- * - Minimal whisper beats as the viewer climbs the stairs toward the Owl Door
+ * Atmospheric editorial HUD beats for Section 01 (The Castle & Living Owl Guide).
+ * Never obscures the owl, the gate, or interactive controls, and always provides
+ * immediate direct access to stories for visitors who want to skip the entrance.
  */
 export function Hud({ news }: { news: NewsItem[] }) {
   const introRef = useRef<HTMLDivElement>(null)
@@ -29,6 +28,9 @@ export function Hud({ news }: { news: NewsItem[] }) {
   const towerRef = useRef<HTMLDivElement>(null)
   const whiteoutRef = useRef<HTMLDivElement>(null)
   const [wordIdx, setWordIdx] = useState(0)
+  const navigateToSection = useScrollStore((s) => s.navigateToSection)
+  const setReadingMode = usePreferencesStore((s) => s.setReadingMode)
+  const markCastleVisited = usePreferencesStore((s) => s.markCastleVisited)
 
   useEffect(() => {
     const id = setInterval(() => setWordIdx((i) => (i + 1) % ROTATING_WORDS.length), 2400)
@@ -43,6 +45,7 @@ export function Hud({ news }: { news: NewsItem[] }) {
       ['tower', towerRef],
     ]
     const apply = (p: number) => {
+      if (p > 0.72) markCastleVisited()
       beatEls.forEach(([k, ref]) => {
         const el = ref.current
         if (!el) return
@@ -59,48 +62,77 @@ export function Hud({ news }: { news: NewsItem[] }) {
     }
     apply(useScrollStore.getState().progress)
     return useScrollStore.subscribe((s) => apply(s.progress))
-  }, [])
+  }, [markCastleVisited])
 
   return (
     <div id="sanctuary-hud" className="hud">
       <div ref={whiteoutRef} className="hud__whiteout" aria-hidden />
 
-      {/* Opposite-edge vertical rotated credit (1:1 Suho "Made by Kyoka Studios · © 2026") */}
       <div className="hud__credit" aria-hidden>
-        <span>دیجیتال‌بان · © ۱۴۰۵</span>
+        <span>بان‌لاگ · از خانوادهٔ دیجیتال‌بان</span>
         <span className="hud__credit-globe">◎</span>
       </div>
 
-      {/* Beat 0: Exact Suho side-aligned minimal stack (ZERO box) */}
+      {/* Beat 0: Establishing Castle + Owl sleeping on left stone parapet */}
       <section ref={introRef} className="suho-hero-text">
         <h1>بان‌لاگ.</h1>
-        <p className="suho-hero-text__role">مجلهٔ ویدیومحور دیجیتال‌بان.</p>
-        <p className="suho-hero-text__sub">روایت خبر و تحلیل در</p>
+        <p className="suho-hero-text__role">جهان سینمایی تحریریه و روایت.</p>
+        <p className="suho-hero-text__sub">خبر، تحلیل و داستان در</p>
         <p key={wordIdx} className="suho-hero-text__rot">
           {ROTATING_WORDS[wordIdx]}
         </p>
-        <span className="suho-hero-text__scroll">
-          <span>↓</span> اسکرول برای ورود
-        </span>
+        <div className="hero-entry-actions">
+          <span className="suho-hero-text__scroll">
+            <span>↓</span> اسکرول برای بیدار کردن جغد و ورود
+          </span>
+          <div className="hero-skip-row">
+            <button
+              type="button"
+              className="hero-skip-btn"
+              onClick={() => {
+                markCastleVisited()
+                navigateToSection('#paper-world', { wipe: false })
+              }}
+            >
+              ورود مستقیم به جهانِ بین سطرها ↙
+            </button>
+            <button
+              type="button"
+              className="hero-skip-btn hero-skip-btn--ghost"
+              onClick={() => {
+                markCastleVisited()
+                setReadingMode('direct')
+              }}
+            >
+              حالت مطالعه مستقیم
+            </button>
+          </div>
+        </div>
       </section>
 
-      {/* Whisper beats while climbing the stairs (minimal architectural hairline, no heavy box) */}
+      {/* Beat 1: Owl awakens and takes flight */}
       <section ref={approachRef} className="suho-whisper">
-        <span className="suho-whisper__kicker">۰۱ / پله‌های تالار</span>
-        <h2>گام‌های لرزان در تاریکی…</h2>
-        <p>فانوس‌ها می‌لرزند و رگه‌های نور زمردی مسیر را به سوی دروازه نشان می‌دهند.</p>
+        <span className="suho-whisper__kicker">۰۱ / بیداری جغد</span>
+        <h2>همراه تو به پرواز درآمد…</h2>
+        <p>جغد بان‌لاگ مسیر پله‌های سنگی را به سوی دروازه نشان می‌دهد.</p>
       </section>
 
+      {/* Beat 2: Owl enters the opening golden Owl Door */}
       <section ref={gateRef} className="suho-whisper">
         <span className="suho-whisper__kicker">۰۲ / دروازهٔ جغد</span>
-        <h2>پشت این در چه می‌گذرد؟</h2>
-        <p>یک قدم دیگر تا گشوده شدن دو بال جغد طلایی.</p>
+        <h2>دروازه گشوده می‌شود</h2>
+        <p>جغد پیشاپیش از میان دو بال طلایی عبور می‌کند.</p>
       </section>
 
+      {/* Beat 3: Paper metamorphosis into «جهانِ بین سطرها» */}
       <section ref={towerRef} className="suho-whisper">
-        <span className="suho-whisper__kicker">۰۳ / تالار داخلی</span>
-        <h2>به بان‌لاگ خوش آمدی.</h2>
-        <p>{news.length} گزارش و ویدیوی زنده در انتظار توست — ادامه بده.</p>
+        <span className="suho-whisper__kicker">۰۳ / دگردیسی کاغذی</span>
+        <h2>ورود به جهانِ بین سطرها</h2>
+        <p>
+          {news.length > 0
+            ? `${news.length} گزارش و روایت زنده در میان برگ‌های کاغذ در انتظار توست.`
+            : 'برگ‌های کاغذ از دیوارهای تالار اوج می‌گیرند — ادامه بده.'}
+        </p>
       </section>
     </div>
   )

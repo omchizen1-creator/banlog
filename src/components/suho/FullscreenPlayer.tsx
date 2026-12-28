@@ -49,13 +49,8 @@ export function FullscreenPlayer({
           {isDirectVideo && item.videoUrl ? (
             <video src={item.videoUrl} poster={item.coverUrl} controls autoPlay playsInline />
           ) : (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.coverUrl} alt={item.title} className="splayer__kenburns" />
-              <div className="splayer__scrubber">
-                <div className="splayer__scrubber-fill" />
-              </div>
-            </>
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={item.coverUrl} alt={item.title} />
           )}
         </div>
 

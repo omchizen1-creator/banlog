@@ -1,12 +1,16 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useEffect } from 'react'
 import { SmoothScroll } from '../scroll/SmoothScroll'
 import { Loader } from '../loader/Loader'
 import { Hud } from '../hud/Hud'
 import { BottomDock, type DockZoneCounts } from './BottomDock'
+import { DirectReadingView } from './DirectReadingView'
+import { EditorialNav } from './EditorialNav'
 import { EditorialUniverse, type HomeEditorialBundle } from './EditorialUniverse'
 import { PageWipe } from './PageWipe'
+import { usePreferencesStore } from '../store/usePreferencesStore'
 
 // WebGL never renders on the server
 const Experience = dynamic(() => import('../experience/Experience'), { ssr: false })
@@ -18,6 +22,13 @@ export function World({
   bundle: HomeEditorialBundle
   zoneCounts: DockZoneCounts
 }) {
+  const readingMode = usePreferencesStore((s) => s.readingMode)
+  const hydrate = usePreferencesStore((s) => s.hydrate)
+
+  useEffect(() => {
+    hydrate()
+  }, [hydrate])
+
   const hudNews = bundle.hotNews.map((p) => ({
     id: p.id,
     title: p.title,
@@ -26,9 +37,20 @@ export function World({
     publishedAt: p.publishedAt,
   }))
 
+  if (readingMode === 'direct') {
+    return (
+      <>
+        <EditorialNav showModeSwitch />
+        <DirectReadingView posts={bundle.allPosts} dbError={bundle.dbError} />
+      </>
+    )
+  }
+
   return (
     <SmoothScroll>
-      {/* Fixed 3D Owl Sanctuary WebGL layer — fades cleanly on Door Exit Universe Shift */}
+      <EditorialNav showModeSwitch />
+
+      {/* Fixed 3D Owl Sanctuary WebGL layer — pauses cleanly on Castle Exit into Paper World */}
       <div id="sanctuary-canvas-wrap" className="canvas-wrap">
         <Experience />
       </div>
@@ -36,22 +58,22 @@ export function World({
       <Hud news={hudNews} />
       <Loader />
 
-      {/* 3D Owl Sanctuary Scroll Runway (continuous Lenis scroll, ZERO visible browser scrollbar) */}
+      {/* Section 01: 3D Owl Sanctuary Castle Scroll Runway */}
       <section
         id="hero-runway"
         className="hero-runway"
         data-universe-theme="dark"
-        data-section-label="خانه"
-        aria-label="تجربهٔ سه‌بعدی دروازهٔ جغد"
+        data-section-label="قلعهٔ بان‌لاگ"
+        aria-label="تجربهٔ سه‌بعدی قلعه و جغد بان‌لاگ"
       />
 
-      {/* Exact 1:1 Post-Door Suho Sections */}
+      {/* Section 02 («جهانِ بین سطرها») + Editorial Universe */}
       <EditorialUniverse bundle={bundle} zoneCounts={zoneCounts} />
 
-      {/* Unified Upward-Expanding Suho Rectangular Bottom Dock */}
+      {/* Adaptive Bottom Navigation Dock */}
       <BottomDock settings={bundle.settings} zoneCounts={zoneCounts} />
 
-      {/* 7-Column Staggered Vertical Refraction Wipe */}
+      {/* Staggered Vertical Refraction Wipe */}
       <PageWipe />
     </SmoothScroll>
   )

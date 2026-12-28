@@ -50,13 +50,12 @@ html.lenis, html.lenis body { height: auto; }
 .universes {
   position: relative;
   z-index: 20;
+  overflow-x: clip;
 }
 
-/* Tactile fine-grain light grey utility (`05_work_cover`, `19_showreel`, `21_shorts`, `22_offclock`, `11_trust`) */
+/* Tactile fine-grain light grey utility */
 .s-work-intro,
-.s-shorts,
-.s-offclock,
-.s-trust {
+.s-shorts {
   background-color: #e4e4e2;
   background-image:
     radial-gradient(rgba(0, 0, 0, 0.055) 0.75px, transparent 0),
@@ -66,8 +65,8 @@ html.lenis, html.lenis body { height: auto; }
   color: #111111;
 }
 
-/* ---------- Exact 1:1 Suho Hero HUD (`03_hero_000.png`) ---------- */
-.hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+/* ---------- Castle Hero HUD ---------- */
+.hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
 .hud__whiteout {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   background: radial-gradient(circle at 50% 45%, #fff9ec 0%, #e7fff5 55%, #ffffff 100%);
@@ -946,4 +945,873 @@ html.lenis, html.lenis body { height: auto; }
 
 @media (max-width: 960px) {
   .nle-top { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   BANLOG STAGE 1 — PERSISTENT EDITORIAL NAV, HERO SKIP, PAPER WORLD & DIRECT MODE
+   ========================================================================== */
+
+/* ---------- Persistent Discreet Editorial Header ---------- */
+.enav {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 48;
+  height: 60px;
+  background: linear-gradient(180deg, rgba(5, 11, 28, 0.86) 0%, rgba(5, 11, 28, 0.42) 72%, transparent 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.enav__inner {
+  height: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.enav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #f8fafc;
+  flex-shrink: 0;
+}
+.enav__brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
+}
+.enav__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.enav__brand-text strong {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.enav__brand-text small {
+  font-size: 10px;
+  color: rgba(248, 250, 252, 0.7);
+}
+.enav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 22px);
+  min-width: 0;
+}
+.enav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(248, 250, 252, 0.86);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 5px 2px;
+  transition: color 0.18s ease;
+}
+.enav__link:hover, .enav__link:focus-visible {
+  color: #ffffff;
+}
+.enav__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.enav__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 18, 40, 0.65);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.enav__pill:hover {
+  background: rgba(37, 99, 235, 0.34);
+  border-color: rgba(147, 197, 253, 0.55);
+}
+.enav__pill.is-active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #fff;
+}
+.enav__pill.is-muted {
+  opacity: 0.72;
+}
+.enav__burger {
+  display: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 18, 40, 0.72);
+  color: #fff;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.enav-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(3, 6, 16, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-start;
+}
+.enav-drawer {
+  width: min(300px, 84vw);
+  height: 100%;
+  background: #0a1020;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #f8fafc;
+}
+.enav-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.enav-drawer__head button {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.enav-drawer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.enav-drawer__links a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.04);
+}
+.enav-drawer__links a:hover {
+  background: rgba(37, 99, 235, 0.24);
+  color: #fff;
+}
+.enav-drawer__controls {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Castle Direct Entry Skip Controls ---------- */
+.hero-entry-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hero-skip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hero-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 197, 253, 0.42);
+  background: rgba(9, 44, 134, 0.62);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.hero-skip-btn:hover {
+  background: rgba(29, 78, 216, 0.85);
+  transform: translateY(-1px);
+}
+.hero-skip-btn--ghost {
+  background: rgba(6, 10, 20, 0.6);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* ---------- Section 02: «جهانِ بین سطرها» (The World Between the Lines) ---------- */
+.pw-section {
+  position: relative;
+  min-height: 104vh;
+  width: 100%;
+  overflow: hidden;
+  background: #062886;
+  color: #f8fafc;
+  isolation: isolate;
+  padding: 84px clamp(16px, 4vw, 56px) 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pw-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(62% 52% at 32% 30%, rgba(28, 95, 224, 0.45) 0%, transparent 70%),
+    linear-gradient(180deg, #041d66 0%, #072d95 42%, #0c3fb8 72%, #1a3268 100%);
+}
+/* Paper-fold atmospheric seam transitioning smoothly from Castle into Cobalt Sky */
+.pw-paper-veil {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 110px;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(2, 4, 8, 0.88) 0%, rgba(4, 29, 102, 0.35) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.pw-header {
+  position: relative;
+  z-index: 14;
+  max-width: 440px;
+  margin-inline-start: 0;
+  text-align: right;
+  padding-top: 8px;
+}
+.pw-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #bfdbfe;
+  background: rgba(4, 22, 74, 0.56);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.pw-title {
+  margin: 0;
+  font-size: clamp(44px, 6.2vw, 86px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 14px 36px rgba(3, 14, 52, 0.45);
+}
+.pw-subtitle {
+  margin-top: 12px;
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.8;
+  color: rgba(232, 241, 255, 0.86);
+  max-width: 34ch;
+}
+
+/* Layer 1: Sculptural Paper-Craft Editorial Setpieces */
+.pw-sculptures {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+.pw-sculpture {
+  position: absolute;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: filter 0.35s ease, opacity 0.35s ease;
+  will-change: transform;
+}
+.pw-sculpture img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 22px 38px rgba(4, 16, 56, 0.42));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pw-sculpture:hover img, .pw-sculpture.is-focused img {
+  transform: scale(1.035);
+}
+.pw-sculpture:not(.is-focused) {
+  opacity: 0.9;
+}
+.pw-sculpture.is-focused {
+  opacity: 1;
+  z-index: 11;
+}
+
+/* Astronaut centered-left emerging organically from the layered manuscript ridges */
+.pw-sculpture--astronaut {
+  left: clamp(16%, 22vw, 27%);
+  top: clamp(92px, 12vh, 136px);
+  width: clamp(240px, 27vw, 410px);
+}
+/* Floating Brutalist Paper City hovering cleanly below «جهانِ بین سطرها» subtitle in open cobalt sky */
+.pw-sculpture--city {
+  right: clamp(7%, 9.5vw, 12%);
+  top: clamp(325px, 41vh, 405px);
+  width: clamp(165px, 17vw, 260px);
+}
+/* Engraved Flying Paper Whale soaring upper-left cobalt sky */
+.pw-sculpture--whale {
+  left: clamp(1%, 2.5vw, 4%);
+  top: clamp(78px, 11vh, 118px);
+  width: clamp(170px, 19vw, 310px);
+}
+
+/* Editorial Callout Pins & Hairlines */
+.pw-visor-pin {
+  position: absolute;
+  left: 52%;
+  top: 40%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+}
+.pw-pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  direction: rtl;
+}
+.pw-pin--city {
+  left: -18px;
+  top: 44%;
+  transform: translateX(-72%);
+}
+.pw-pin--whale {
+  left: 10%;
+  bottom: -14px;
+}
+.pw-pin-dot {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e1261c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 5px rgba(225, 38, 28, 0.25);
+  flex-shrink: 0;
+}
+.pw-pin-tag {
+  background: rgba(244, 234, 213, 0.94);
+  color: #141210;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 4px;
+  border: 1px solid rgba(20, 18, 16, 0.14);
+  box-shadow: 0 8px 20px rgba(4, 16, 52, 0.32);
+  white-space: nowrap;
+}
+
+/* Layer 2: Multi-Plane Layered Persian Manuscript Cliffs */
+.pw-cliffs {
+  position: absolute;
+  inset-inline: -3%;
+  bottom: -4%;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform;
+}
+.pw-cliffs img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+.pw-cliffs--far {
+  bottom: 6%;
+  opacity: 0.72;
+  filter: brightness(0.92) contrast(1.04);
+}
+.pw-cliffs--near {
+  z-index: 8;
+  bottom: -8%;
+  filter: drop-shadow(0 -12px 26px rgba(5, 19, 64, 0.35));
+}
+
+/* Layer 3: Interactive 3D Crimson Bookmark Ribbon + Folded Cobalt Origami Owl */
+.pw-canvas-wrap, .pw-fallback-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.pw-fallback-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Layer 4: Accessible Torn-Cream Manuscript Story Card & Stepper */
+.pw-foreground {
+  position: relative;
+  z-index: 15;
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.pw-story-card {
+  width: min(460px, 100%);
+  background: linear-gradient(155deg, #f7efde 0%, #ede0c4 100%);
+  color: #141210;
+  padding: 20px 22px 18px;
+  border-radius: 3px 16px 4px 14px;
+  border: 1px solid rgba(58, 43, 24, 0.22);
+  box-shadow:
+    0 20px 44px rgba(3, 12, 42, 0.45),
+    0 5px 0 0 #d9c5a0,
+    0 10px 0 0 #bfa57b;
+}
+.pw-story-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5b4933;
+  margin-bottom: 8px;
+}
+.pw-story-card__zone {
+  background: #0b339e;
+  color: #ffffff;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+.pw-story-card__dot { opacity: 0.45; }
+.pw-story-card__title {
+  margin: 0;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 900;
+  line-height: 1.4;
+  color: #0e0c0a;
+}
+.pw-story-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+.pw-story-card__title a:hover {
+  color: #0b339e;
+}
+.pw-story-card__excerpt {
+  margin: 8px 0 14px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #3f3428;
+}
+.pw-story-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pw-read-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: #141210;
+  color: #f7efde;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.pw-read-cta:hover {
+  background: #d21d16;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.pw-archive-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0b339e;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(11, 51, 158, 0.35);
+  padding-bottom: 2px;
+}
+
+/* Bottom-Left Story Stepper (`01 — 03`) */
+.pw-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(5, 18, 56, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  direction: ltr;
+}
+.pw-stepper__btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pw-stepper__btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.pw-stepper__count {
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.pw-stepper__bar {
+  width: 68px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.pw-stepper__fill {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  transition: width 0.32s ease;
+}
+
+/* Signature Visor / Iris Story Transition */
+.pw-iris-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: radial-gradient(circle at center, var(--iris-accent, #e85d1a) 0%, #051646 46%, #02050d 100%);
+  display: grid;
+  place-items: center;
+  animation: pwIrisExpand 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.pw-iris-ring {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 60px var(--iris-accent, #e85d1a);
+  animation: pwRingBloom 0.48s ease-out forwards;
+}
+.pw-iris-label {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(18px, 2.4vw, 28px);
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+  padding: 0 24px;
+}
+@keyframes pwIrisExpand {
+  from { clip-path: circle(4% at 40% 42%); opacity: 0.65; }
+  to { clip-path: circle(145% at 40% 42%); opacity: 1; }
+}
+@keyframes pwRingBloom {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(6.5); opacity: 0; }
+}
+
+/* ---------- Direct Reading Mode & /news Archive ---------- */
+.archive-page {
+  min-height: 100vh;
+  background: #070b14;
+  color: #f1f5f9;
+}
+.direct-view {
+  min-height: 100vh;
+  background:
+    radial-gradient(60% 40% at 80% 0%, rgba(11, 51, 158, 0.24) 0%, transparent 65%),
+    #070b14;
+  color: #f1f5f9;
+  padding: 88px clamp(16px, 4vw, 48px) 96px;
+}
+.direct-view__wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.direct-view__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.direct-view__kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #60a5fa;
+  margin-bottom: 8px;
+}
+.direct-view__head h1 {
+  margin: 0;
+  font-size: clamp(26px, 3.6vw, 42px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+.direct-view__head p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+.direct-view__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  text-decoration: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.direct-view__controls {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.direct-view__tabs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.direct-view__tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  text-decoration: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.direct-view__tab.is-active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+.direct-view__search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(320px, 100%);
+  padding: 0 13px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #94a3b8;
+}
+.direct-view__search input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+}
+.direct-view__grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.direct-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #0f1626;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.direct-card:hover {
+  border-color: rgba(96, 165, 250, 0.48);
+  transform: translateY(-2px);
+}
+.direct-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.direct-card__zone {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+  font-weight: 700;
+}
+.direct-card__readtime {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.direct-card__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.direct-card__title a {
+  color: #f8fafc;
+  text-decoration: none;
+}
+.direct-card__title a:hover {
+  color: #93c5fd;
+}
+.direct-card__excerpt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #94a3b8;
+  flex: 1;
+}
+.direct-card__foot {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.direct-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #60a5fa;
+  font-weight: 800;
+  text-decoration: none;
+}
+.direct-view__empty {
+  margin-top: 32px;
+  padding: 40px 24px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+}
+.archive-pagination {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.archive-pagination__info {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* ---------- Responsive Breakpoints (1024px, 768px, 390px, 360px) ---------- */
+@media (max-width: 1100px) {
+  .enav__links { display: none; }
+  .enav__burger { display: inline-flex; }
+  .direct-view__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .enav { height: 54px; }
+  .enav__pill--owl span { display: none; }
+  .enav__pill { padding: 0 9px; font-size: 11px; }
+  .pw-section {
+    min-height: 100vh;
+    padding: 70px 16px 86px;
+    gap: 14px;
+  }
+  .pw-header { max-width: 100%; }
+  .pw-title { font-size: clamp(32px, 10vw, 44px); }
+  .pw-subtitle { font-size: 12.5px; max-width: 32ch; }
+  .pw-sculpture--astronaut {
+    left: 50%;
+    top: 238px;
+    transform: translateX(-50%) !important;
+    width: min(215px, 58vw);
+  }
+  .pw-sculpture--city {
+    right: 3%;
+    top: 268px;
+    width: 96px;
+  }
+  .pw-sculpture--whale {
+    left: 3%;
+    top: 215px;
+    width: 108px;
+  }
+  .pw-pin-tag { display: none; }
+  .pw-cliffs--far { bottom: 20%; }
+  .pw-cliffs--near { bottom: 8%; }
+  .pw-story-card {
+    padding: 15px 16px;
+  }
+  .pw-story-card__title { font-size: 17px; }
+  .direct-view__grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-sculpture, .pw-cliffs, .pw-iris-transition, .pw-iris-ring {
+    animation: none !important;
+    transition: none !important;
+  }
 }

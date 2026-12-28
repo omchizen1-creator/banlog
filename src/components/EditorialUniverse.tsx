@@ -8,6 +8,7 @@ import { SelectedWorkTrack } from './suho/SelectedWorkTrack'
 import { ShortFormTable } from './suho/ShortFormTable'
 import { ShowreelSection } from './suho/ShowreelSection'
 import { SpotlightFilms } from './suho/SpotlightFilms'
+import { PaperWorldSection } from './worlds/PaperWorldSection'
 
 export type HomeEditorialBundle = {
   settings: SiteConfig
@@ -22,9 +23,8 @@ export type HomeEditorialBundle = {
 
 /**
  * BANLOG Public Editorial Universe:
- * Post-castle editorial environments driven by live Payload CMS content.
- * Superseded Suho-clone sections (`AboutSection`, `OffClockCover`, fake-metric `TrustSection`)
- * have been retired to make way for BANLOG's original editorial worlds.
+ * - Section 02: «جهانِ بین سطرها» (Original Paper-Craft World + Folded Cobalt Origami Owl)
+ * - Existing multimedia & ASCII footer chapters preserved for Stages 2-4 evolution
  */
 export function EditorialUniverse({
   bundle,
@@ -36,7 +36,7 @@ export function EditorialUniverse({
 
   return (
     <main className="universes">
-      <div id="paper-world" data-universe-theme="dark" data-section-label="جهانِ بین سطرها" />
+      <PaperWorldSection stories={bundle.paperWorldStories} dbError={bundle.dbError} />
 
       <ShowreelSection onPlay={setActivePlayer} />
 
