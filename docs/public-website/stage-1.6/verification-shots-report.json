@@ -1,0 +1,124 @@
+{
+  "timestamp": "2026-12-29T13:52:25.045Z",
+  "startupBreakdown": {
+    "domReadyMs": 1995,
+    "firstUsableNavMs": 3438,
+    "webglCanvasMountedMs": 6344,
+    "fullEnvironmentalReadyMs": 10573
+  },
+  "headersCheck": {
+    "xRobotsTag": "noindex, nofollow",
+    "robotsTxt": "User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\n"
+  },
+  "reducedMotionCheck": "none",
+  "viewportMatrix": [
+    {
+      "viewport": "1920x1080",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1440x900",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1366x768",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1280x720",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1024x768",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "430x932",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "390x844",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "360x800",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "320x568",
+      "owlInViewport": true,
+      "owlOverlapsDock": false,
+      "owlOverlapsSheet": false,
+      "sheetOverlapsDock": false,
+      "horizontalOverflow": false
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "screenshots": [
+    "01-castle-wide.png",
+    "11-castle-midday.png",
+    "02-castle-owl-closeup.png",
+    "03-castle-owl-daytime.png",
+    "05-castle-owl-stone-contact.png",
+    "06-castle-birds-spires.png",
+    "07-castle-torches-lanterns.png",
+    "10-castle-sunrise.png",
+    "12-castle-sunset.png",
+    "08-corrected-sunset-artifact-closeup.png",
+    "15-castle-autumn-daytime.png",
+    "13-castle-midnight.png",
+    "04-castle-owl-nighttime.png",
+    "09-corrected-night-artifact-closeup.png",
+    "14-castle-winter-nighttime.png",
+    "16-paper-universe-desktop.png",
+    "17-origami-owl-ribbon-contact.png",
+    "18-improved-paper-whale.png",
+    "19-improved-floating-city.png",
+    "20-detailed-miniature-train.png",
+    "24-direct-reading-accessibility.png",
+    "23-tablet-1024x768.png",
+    "21-mobile-castle-390x844.png",
+    "22-mobile-paper-world-390x844.png"
+  ]
+}
