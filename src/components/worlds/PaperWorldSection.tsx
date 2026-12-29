@@ -191,23 +191,44 @@ export function PaperWorldSection({
           </svg>
         </div>
 
-        {/* Giant Engraved Paper Whale gliding slowly across the upper-left sky */}
+        {/* Giant Engraved Paper Whale: 3-segment articulated paper rig (head/mid/tail phase-delayed fold motion) */}
         <div
           className={`pw-living-whale ${whaleIdx >= 0 && safeIndex === whaleIdx ? 'is-focused' : ''}`}
+          data-testid="paper-world-whale"
           style={{ filter: nightBlend > 0.45 ? 'brightness(0.76) saturate(0.92)' : 'none' }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/paper-world/flying-whale.webp"
-            alt=""
-            className="pw-living-whale__img"
-            loading="eager"
-          />
+          <div className="pw-whale-rig">
+            {/* Tail & fluke segment (gentle articulated paper-fold undulation) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/paper-world/flying-whale.webp"
+              alt=""
+              className="pw-whale-seg pw-whale-seg--tail"
+              loading="eager"
+            />
+            {/* Mid torso & pectoral fin segment */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/paper-world/flying-whale.webp"
+              alt=""
+              className="pw-whale-seg pw-whale-seg--mid"
+              loading="eager"
+            />
+            {/* Sculpted head & front body segment */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/paper-world/flying-whale.webp"
+              alt=""
+              className="pw-whale-seg pw-whale-seg--head"
+              loading="eager"
+            />
+          </div>
         </div>
 
-        {/* Floating Brutalist Paper City in the mid-right sky with miniature train & glowing windows */}
+        {/* Floating Brutalist Paper City in the mid-right sky with detailed curved-track miniature train */}
         <div
           className={`pw-living-city ${cityIdx >= 0 && safeIndex === cityIdx ? 'is-focused' : ''}`}
+          data-testid="paper-world-city"
           style={{ filter: nightBlend > 0.45 ? 'brightness(0.78) contrast(1.06)' : 'none' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -217,11 +238,61 @@ export function PaperWorldSection({
             className="pw-living-city__img"
             loading="eager"
           />
-          {/* Miniature illuminated train traversing the city's viaduct */}
-          <div className={`pw-city-train ${hasEvent('paper-train-pass') ? 'is-passing' : ''}`}>
-            <span className="pw-city-train__car" />
-            <span className="pw-city-train__car" />
-            <span className="pw-city-train__car" />
+          {/* Detailed miniature locomotive + connected passenger carriages gliding along curved occluded viaduct */}
+          <div
+            className={`pw-city-viaduct ${hasEvent('paper-train-pass') ? 'is-passing' : ''} ${nightBlend > 0.42 ? 'is-night' : ''}`}
+            data-testid="paper-world-train"
+          >
+            <svg viewBox="0 0 120 26" className="pw-mini-train" aria-hidden>
+              {/* Soft warm headlight cone */}
+              <polygon points="108,14 120,10 120,20" fill="rgba(255,230,150,0.45)" />
+              {/* Locomotive */}
+              <g>
+                <rect x="82" y="9" width="26" height="10" rx="2" fill="#3a2e25" stroke="#e9dcc2" strokeWidth="0.7" />
+                <rect x="84" y="6" width="9" height="4" rx="1" fill="#524034" />
+                <rect x="100" y="5" width="3.5" height="5" rx="0.8" fill="#2b211a" />
+                <circle cx="101.7" cy="3.2" r="2.1" fill="rgba(247,238,218,0.65)" />
+                <rect x="86" y="11" width="4" height="3.5" rx="0.6" fill="#ffdf86" />
+                <rect x="93" y="11" width="4" height="3.5" rx="0.6" fill="#ffdf86" />
+                <circle cx="88" cy="20.5" r="2.2" fill="#1b1613" />
+                <circle cx="96" cy="20.5" r="2.2" fill="#1b1613" />
+                <circle cx="103" cy="20.5" r="2.2" fill="#1b1613" />
+              </g>
+              {/* Coupling */}
+              <line x1="78" y1="16" x2="82" y2="16" stroke="#2a211b" strokeWidth="1.4" />
+              {/* Carriage 1 */}
+              <g>
+                <rect x="52" y="10" width="26" height="9" rx="1.6" fill="#b8251e" stroke="#f5e9d0" strokeWidth="0.65" />
+                <rect x="54" y="8.5" width="22" height="2" rx="0.8" fill="#efe2c6" />
+                <rect x="55" y="12" width="4.5" height="3.5" rx="0.6" fill="#ffe499" />
+                <rect x="62.5" y="12" width="4.5" height="3.5" rx="0.6" fill="#ffe499" />
+                <rect x="70" y="12" width="4.5" height="3.5" rx="0.6" fill="#ffe499" />
+                <circle cx="58" cy="20.5" r="2" fill="#1b1613" />
+                <circle cx="72" cy="20.5" r="2" fill="#1b1613" />
+              </g>
+              {/* Coupling */}
+              <line x1="48" y1="16" x2="52" y2="16" stroke="#2a211b" strokeWidth="1.4" />
+              {/* Carriage 2 */}
+              <g>
+                <rect x="22" y="10" width="26" height="9" rx="1.6" fill="#b8251e" stroke="#f5e9d0" strokeWidth="0.65" />
+                <rect x="24" y="8.5" width="22" height="2" rx="0.8" fill="#efe2c6" />
+                <rect x="25" y="12" width="4.5" height="3.5" rx="0.6" fill="#ffe499" />
+                <rect x="32.5" y="12" width="4.5" height="3.5" rx="0.6" fill="#ffe499" />
+                <rect x="40" y="12" width="4.5" height="3.5" rx="0.6" fill="#ffe499" />
+                <circle cx="28" cy="20.5" r="2" fill="#1b1613" />
+                <circle cx="42" cy="20.5" r="2" fill="#1b1613" />
+              </g>
+              {/* Coupling */}
+              <line x1="18" y1="16" x2="22" y2="16" stroke="#2a211b" strokeWidth="1.4" />
+              {/* Observation Caboose */}
+              <g>
+                <rect x="2" y="10.5" width="16" height="8.5" rx="1.5" fill="#9a1e18" stroke="#f5e9d0" strokeWidth="0.65" />
+                <rect x="5" y="12.2" width="4.5" height="3.2" rx="0.6" fill="#ffe499" />
+                <rect x="11.5" y="12.2" width="4" height="3.2" rx="0.6" fill="#ffe499" />
+                <circle cx="7" cy="20.5" r="1.9" fill="#1b1613" />
+                <circle cx="14" cy="20.5" r="1.9" fill="#1b1613" />
+              </g>
+            </svg>
           </div>
           {/* Tiny warm illuminated windows */}
           <div

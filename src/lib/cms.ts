@@ -183,6 +183,64 @@ export async function getPostBySlug(slug: string): Promise<{
   }
 }
 
+/**
+ * Indexed database-level candidate loader for Section 02 («جهانِ بین سطرها»).
+ * Queries explicitly pinned slot posts (`slot:*`) and `featured` published posts directly
+ * from the database so older manually featured articles are never hidden by recent posts,
+ * without ever loading the full archive into memory.
+ */
+export async function getPaperWorldCandidates(fallbackRecent?: EditorialPost[]): Promise<EditorialPost[]> {
+  try {
+    const payload = await getPayload({ config })
+    const [pinnedRes, featuredRes] = await Promise.all([
+      payload.find({
+        collection: 'posts',
+        where: {
+          and: [
+            { _status: { equals: 'published' } },
+            {
+              or: [
+                { 'tags.tag': { equals: 'slot:astronaut' } },
+                { 'tags.tag': { equals: 'slot:city' } },
+                { 'tags.tag': { equals: 'slot:whale' } },
+              ],
+            },
+          ],
+        },
+        sort: '-publishedAt',
+        limit: 12,
+        depth: 1,
+      }),
+      payload.find({
+        collection: 'posts',
+        where: {
+          and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }],
+        },
+        sort: '-publishedAt',
+        limit: 12,
+        depth: 1,
+      }),
+    ])
+
+    const combined = [
+      ...pinnedRes.docs.map((d) => mapDoc(d as unknown as Record<string, unknown>)),
+      ...featuredRes.docs.map((d) => mapDoc(d as unknown as Record<string, unknown>)),
+      ...(fallbackRecent ?? []),
+    ]
+
+    const seen = new Set<string>()
+    return combined.filter((p) => {
+      const k = String(p.id)
+      if (seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
+  } catch (err) {
+    console.error('[banlog/cms] getPaperWorldCandidates failed:', err)
+    return fallbackRecent ?? []
+  }
+}
+
 export async function getHomeEditorialBundle() {
   let dbError = false
   let posts: EditorialPost[] = []
@@ -201,10 +259,11 @@ export async function getHomeEditorialBundle() {
     dbError = true
   }
 
-  const settings = await getSiteSettings()
-  const featured = posts.filter((p) => p.featured)
-  const nonFeatured = posts.filter((p) => !p.featured)
-  const paperWorldStories = [...featured, ...nonFeatured].slice(0, 12)
+  const [settings, paperWorldStories] = await Promise.all([
+    getSiteSettings(),
+    dbError ? Promise.resolve([]) : getPaperWorldCandidates(posts.slice(0, 12)),
+  ])
+
   const hotNews = posts.filter((p) => p.zone === 'owl-tower').slice(0, 6)
   const videoFeatures = posts
     .filter((p) => p.format === 'video-feature' || p.zone === 'explorers-camp')

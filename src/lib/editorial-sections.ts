@@ -268,17 +268,30 @@ function scorePostForTemplate(post: EditorialPost, spec: PaperTemplateSpec): { e
 
 /**
  * Semantic + explicit editorial artwork mapper for Section 02 («جهانِ بین سطرها»).
- * Never blindly assigns unrelated articles to thematic illustrations based solely on array index.
- * Unmatched articles receive the clean `neutral-manuscript` editorial template.
+ * - Never restricts candidates to an arbitrary 12-post recency slice: older explicitly
+ *   pinned (`slot:*`) or `featured` articles returned by indexed DB queries are always honored.
+ * - Never blindly assigns unrelated articles to thematic illustrations based solely on index.
+ * - Prevents duplicate placements and provides a clean `neutral-manuscript` fallback.
  */
 export function resolvePaperWorldCompositions(posts: EditorialPost[]): PaperStoryComposition[] {
   if (!posts.length) return []
-  const candidates = posts.slice(0, 12)
+
+  // Deduplicate input posts while preserving explicit priority order (pinned/featured first)
+  const seenInput = new Set<string>()
+  const candidates: EditorialPost[] = []
+  for (const p of posts) {
+    if (!p || !p.slug || !p.title) continue
+    const key = String(p.id)
+    if (seenInput.has(key)) continue
+    seenInput.add(key)
+    candidates.push(p)
+  }
+
   const usedPostIds = new Set<string>()
   const usedTemplates = new Set<string>()
   const result: PaperStoryComposition[] = []
 
-  // Pass 1: Explicit CMS tag overrides (`slot:astronaut`, `slot:city`, `slot:whale`)
+  // Pass 1: Explicit CMS slot tag overrides (`slot:astronaut`, `slot:city`, `slot:whale`)
   for (const spec of PAPER_TEMPLATE_SPECS) {
     const match = candidates.find(
       (p) => !usedPostIds.has(String(p.id)) && scorePostForTemplate(p, spec).explicit,
@@ -300,7 +313,7 @@ export function resolvePaperWorldCompositions(posts: EditorialPost[]): PaperStor
     }
   }
 
-  // Pass 2: Semantic compatibility scoring (requires positive keyword/topic score >= 10)
+  // Pass 2: Semantic compatibility scoring (featured posts receive priority boost)
   for (const spec of PAPER_TEMPLATE_SPECS) {
     if (usedTemplates.has(spec.templateId)) continue
     let bestPost: EditorialPost | null = null
@@ -308,8 +321,9 @@ export function resolvePaperWorldCompositions(posts: EditorialPost[]): PaperStor
     for (const p of candidates) {
       if (usedPostIds.has(String(p.id))) continue
       const { score } = scorePostForTemplate(p, spec)
-      if (score >= 10 && score > bestScore) {
-        bestScore = score
+      const effectiveScore = score + (p.featured ? 5 : 0)
+      if (score >= 10 && effectiveScore > bestScore) {
+        bestScore = effectiveScore
         bestPost = p
       }
     }
@@ -330,10 +344,13 @@ export function resolvePaperWorldCompositions(posts: EditorialPost[]): PaperStor
     }
   }
 
-  // Pass 3: Neutral manuscript fallback for remaining featured slots (up to 3 total)
-  for (const p of candidates) {
+  // Pass 3: Neutral manuscript fallback for remaining slots (prioritizing featured posts)
+  const remaining = [
+    ...candidates.filter((p) => p.featured && !usedPostIds.has(String(p.id))),
+    ...candidates.filter((p) => !p.featured && !usedPostIds.has(String(p.id))),
+  ]
+  for (const p of remaining) {
     if (result.length >= 3) break
-    if (usedPostIds.has(String(p.id))) continue
     usedPostIds.add(String(p.id))
     result.push({
       slotKey: `paper-world-neutral-${result.length + 1}`,
